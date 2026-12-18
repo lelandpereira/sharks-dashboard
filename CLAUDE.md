@@ -114,15 +114,17 @@ before it is published. `README.md` documents every script and data file: read i
 - **What runs.** The scheduled task "Sharks dashboard daily refresh" runs at 6:59 AM Eastern. It
   runs `build_data.py` from the git commit named in its prompt, uploads only the files whose
   bytes changed and points their datasets at the new uploads. It never touches the page.
-- **Where it gets the script.** A scheduled session starts with no checkout and can't attach a
-  repository, so it can only clone a public repo, without a login. While this repo is private,
-  the task fetches the script from `lelandpereira/hello.rb` at commit `92ef6a5`. That copy is
-  byte-for-byte this repo's `build_data.py` (sha256 `17f97997…`).
+- **Where it gets the script.** It runs in the `sharks-dashboard` cloud environment and clones
+  this repo without a login. It fetches the pinned commit by its hash
+  (`git fetch --depth 1 origin <sha>`) and runs only `build_data.py` from it.
+  - A scheduled session starts with no checkout and can't attach a repository. That is why this
+    repo is **public**: keep it that way, or the refresh can't fetch its script.
+  - An older copy of the task, reading from `lelandpereira/hello.rb`, is switched off. Don't turn
+    it back on alongside the new one.
 - **After changing `build_data.py`:** commit and push. Then, with the owner's OK, point the task's
-  prompt at the new commit, or it keeps running the old script. The commit must be in a repo the
-  task can clone without a login.
-- **Cloud environment.** It's called `sharks-dashboard` and allows the hosts below. Its setup
-  script runs `npm ci` in `tools/`.
+  prompt at the new commit, or it keeps running the old script.
+- **Cloud environment `sharks-dashboard`.** It allows the hosts below. Its setup script runs
+  `npm ci` in `tools/`.
 - **Hosts the scripts need:** `api-web.nhle.com`, `api.nhle.com`, `moneypuck.com`,
   `peter-tanner.com`, `www.nhl.com`. Run them as
   `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 -I build_data.py OUT_DIR`.
