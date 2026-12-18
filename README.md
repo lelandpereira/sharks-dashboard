@@ -138,10 +138,13 @@ under `tables` (`{"team": ..., "tables": {name: {columns, rows}}, "meta": [...]}
 the picked team's tables in place of the Sharks' and keeps the league-wide files (`league`,
 `leagueSkaters`, `nhlTeams`, `shotGrid`, `shotTeams`, `standingsNow`, `devNow`) as they are.
 
-To build them without a download per player, the current season's skater and goalie game logs come
-from MoneyPuck's season game-log zips (`seasonPlayersSummary/{skaters,goalies}/<season>.zip` on the
-peter-tanner.com mirror, about 10 MB together), which hold the same rows as the per-player files;
-past seasons still read the per-player files. Each team's game log is its own MoneyPuck career file.
+To build them without a download per player, the other teams' skater and goalie game logs come from
+MoneyPuck's season game-log zips (`seasonPlayersSummary/{skaters,goalies}/<season>.zip` on the
+peter-tanner.com mirror, about 10 MB together), which hold the same rows as the per-player files. The
+Sharks' game logs still come from each player's own file, so the Sharks' files never depend on the
+zips: if the zips fail to download, the build prints `other teams skipped`, writes no team files (the
+old ones stay) and builds the Sharks' as usual. A check line gives the zips' latest game date beside
+the Sharks' game log's. Each team's game log is its own MoneyPuck career file.
 Special teams come from the same league-wide NHL per-game reports as the Sharks' `specialGames`,
 with each team's abbreviation taken from its opponent's row in the same game. EDGE skater detail is
 fetched once for every NHL skater (it already was, for the burst ranking) and reused for each team.

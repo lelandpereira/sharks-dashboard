@@ -1133,8 +1133,8 @@ def read_season_logs(kind):
                 reader = csv.reader(io.TextIOWrapper(f, encoding="utf-8", newline=""))
                 header = next(reader)
                 missing = [c for c in cols if c not in header]
-                if missing:
-                    raise SystemExit(f"MoneyPuck columns missing: {missing}")
+                if missing:  # the other teams are then skipped; the Sharks' files do not use this
+                    raise ValueError(f"MoneyPuck columns missing: {missing}")
                 at = [header.index(c) for c in cols]
                 sit = header.index("situation")
                 for r in reader:
@@ -1146,11 +1146,12 @@ def read_season_logs(kind):
     return read
 
 
-def game_log(kind, pid, logs):
-    """One player's game-by-game rows: from the season's zipped file when the build loaded it (the current
-    season), else from the player's career file, downloaded once per run."""
+def game_log(kind, pid, logs, team):
+    """One player's game-by-game rows. Another team's players: from the season's zipped file (loaded for the
+    other teams' files, current season only). The Sharks' players, and every past season: from the player's
+    career file, downloaded once per run, so the Sharks' files never wait on the zipped file."""
     season_logs = logs.get("seasonLogs")
-    if season_logs is not None:
+    if season_logs is not None and team != TEAM:
         return season_logs[kind].get(pid, [])
     key = f"{kind}:{pid}"
     if key not in logs:
@@ -1195,7 +1196,7 @@ def team_tables(season, team, src, team_games, variance, logs):
     # Game logs for each of the team's skaters and goalies, the team's games only.
     skater_games = []
     for pid in sorted({sk["playerId"] for sk in skaters}):
-        for r in game_log("skaters", pid, logs):
+        for r in game_log("skaters", pid, logs, team):
             if r["season"] != season or r["playerTeam"] != team or r["situation"] not in ("5on5", "all"):
                 continue
             skater_games.append({
@@ -1206,7 +1207,7 @@ def team_tables(season, team, src, team_games, variance, logs):
     skater_games.sort(key=lambda g: (g["playerId"], g["gameDate"], g["situation"]))
     goalie_games = []
     for pid in sorted({g["playerId"] for g in goalies}):
-        for r in game_log("goalies", pid, logs):
+        for r in game_log("goalies", pid, logs, team):
             if r["season"] != season or r["playerTeam"] != team or r["situation"] != "all":
                 continue
             goalie_games.append({
@@ -1264,9 +1265,20 @@ def build_season(season, logs):
     if "teamGames" not in logs:
         logs["teamGames"] = fetch(f"{BASE}/careers/gameByGame/regular/teams/{TEAM}.csv")
     if logs.get("wantTeams") and "seasonLogs" not in logs:
-        # Every player's game log this season in two downloads, in place of one career file per player.
-        logs["seasonLogs"] = {kind: download(SEASON_LOGS_URL.format(kind=kind, season=season), 600,
-                                             read_season_logs(kind), raw=True) for kind in ("skaters", "goalies")}
+        # Every player's game log this season in two downloads, for the other teams' files, in place of one career
+        # file per player. If they don't load, the other teams are skipped (their files stay as they were) and
+        # the Sharks' files are built as usual.
+        try:
+            logs["seasonLogs"] = {kind: download(SEASON_LOGS_URL.format(kind=kind, season=season), 600,
+                                                 read_season_logs(kind), raw=True) for kind in ("skaters", "goalies")}
+            latest = max((r["gameDate"] for rows in logs["seasonLogs"]["skaters"].values() for r in rows
+                          if r["season"] == season), default="none")
+            team_latest = max((r["gameDate"] for r in logs["teamGames"] if r["season"] == season), default="none")
+            print(f"{season}: season game logs (other teams) through {latest}; "
+                  f"the Sharks' game log through {team_latest}")
+        except Exception as e:  # noqa: BLE001: report and carry on with the Sharks alone
+            print(f"{season}: other teams skipped, not written (season game logs: {e})")
+            logs["wantTeams"] = False
 
     shots = download(shots_url(season), 600, read_shots, raw=True)
     variance = goalie_variance(shots)
@@ -1497,9 +1509,7 @@ INPUTS = {
     "league": f"{BASE}/seasonSummary/<season>/regular/teams.csv",
     "lines": f"{BASE}/seasonSummary/<season>/regular/lines.csv",
     "leagueSkaters": f"{BASE}/seasonSummary/<season>/regular/skaters.csv",
-    "skaterGames": SEASON_LOGS_URL.replace("{kind}", "skaters").replace("{season}", "<season>")
-                   + " for the current season (every skater's games, the same rows as each player's career file); "
-                   f"past seasons from {BASE}/careers/gameByGame/regular/skaters/<playerId>.csv",
+    "skaterGames": f"{BASE}/careers/gameByGame/regular/skaters/<playerId>.csv",
     "nhlTeams": nhl_report_url("summary", "<seasonId>", False).replace("%3CseasonId%3E", "<seasonId>") + " and "
                 + EDGE_TEAM_URL.replace("{teamId}", "<teamId>").replace("{season_id}", "<seasonId>"),
     "edge": EDGE_URL.replace("{playerId}", "<playerId>").replace("{season_id}", "<seasonId>") + ", "
@@ -1511,9 +1521,7 @@ INPUTS = {
             f"against those with at least {RATE_POOL_MINUTES_PER_TEAM_GAME} minutes per game their team has played "
             f"({BASE}/seasonSummary/<season>/regular/teams.csv), as the share of that pool below him over its size "
             "less one",
-    "goalieGames": SEASON_LOGS_URL.replace("{kind}", "goalies").replace("{season}", "<season>")
-                   + " for the current season (every goalie's games, the same rows as each goalie's career file); "
-                   f"past seasons from {BASE}/careers/gameByGame/regular/goalies/<playerId>.csv",
+    "goalieGames": f"{BASE}/careers/gameByGame/regular/goalies/<playerId>.csv",
     "shots": f"{BASE}/shots/shots_<season>.csv (seasons before 2025: "
              "https://peter-tanner.com/moneypuck/downloads/shots_<season>.zip), the Sharks' games only, joined to "
              + SHIFT_URL.replace("{gameId}", "<gameId>") + " for the Sharks skaters on the ice at 5-on-5 (for a game "
