@@ -1,0 +1,3 @@
+__pycache__/
+# page files staged as JSON for db_write_files; delete after publishing
+.publish/
