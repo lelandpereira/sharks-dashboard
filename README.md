@@ -1,4 +1,4 @@
-# Sharks dashboard data
+# Sharks dashboard
 
 Three scripts write the JSON files the dashboard reads. Files are compact JSON (column names once, then
 a list of values per row), which the dashboard turns back into rows. The scripts filter and count;
@@ -8,9 +8,9 @@ so each number there traces back to the source's own counts. Data: MoneyPuck.com
 ## Where everything lives
 
 - **The dashboard**: https://claude.ai/artifact/4aLUep1TV94d9jt84sPyHs, made from the "Data" dashboard
-  type. Its page code (`index.html`, `calcs.js`, `shots.js`, `mix.js`, `dev.js`, `overview.js`, `danger.js`, `linegames.js`, `competition.js`, `sj.css`) and a note
+  type. Its page code (`index.html`, `calcs.js`, `shots.js`, `mix.js`, `dev.js`, `overview.js`, `danger.js`, `linegames.js`, `competition.js`, `skaters.js`, `goalies.js`, `sj.css`) and a note
   for each data file (what it is, where it comes from, how often it changes) live in the artifact.
-- **A copy of the page code**: `page/`, the ten files as the artifact serves them, so the page has a
+- **A copy of the page code**: `page/`, the twelve files as the artifact serves them, so the page has a
   history to compare against and restore from. Refresh it whenever the page changes, and name the
   artifact's version of each file in the commit message.
 - **Test tools**: `tools/`, which render a copy of the page locally against the data files, so a
@@ -37,9 +37,9 @@ so each number there traces back to the source's own counts. Data: MoneyPuck.com
 ## build_data.py: the season files
 
 ```bash
-python3 sharks-dashboard/build_data.py OUT_DIR
-python3 sharks-dashboard/build_data.py OUT_DIR 2021 2022 2023 2024 2025 --suffix Archive
-python3 sharks-dashboard/build_data.py OUT_DIR 2021 2022 2023 2024 2025 --suffix Archive --only specialGames
+python3 build_data.py OUT_DIR
+python3 build_data.py OUT_DIR 2021 2022 2023 2024 2025 --suffix Archive
+python3 build_data.py OUT_DIR 2021 2022 2023 2024 2025 --suffix Archive --only specialGames
 ```
 
 The first builds the season under way (MoneyPuck labels seasons by their start year, so 2026 is
@@ -110,7 +110,7 @@ EDGE's own pool sizes. `edgeArchive` got the same two columns from a one-time ba
 goals, times shorthanded, power-play goals against, short-handed goals and time on ice) from the NHL's
 per-game `powerplay` and `penaltykill` reports on `api.nhle.com`, plus one `NHL` row per season: all
 32 teams' season counts summed, for the league average. The Team tab's power play and penalty kill
-tiles draw the 10-game rolling PP% and PK% from it. Summed over a season, the Sharks' rows give the
+rows draw the 10-game rolling PP% and PK% from it. Summed over a season, the Sharks' rows give the
 NHL's own season PP% and PK% (checked for 2021-22 through 2026-27). `--only specialGames` builds this
 file from the NHL alone, without the MoneyPuck seasons, as the third command above does for the
 `Archive`. If a download fails, the build prints why and skips this file only.
@@ -128,7 +128,7 @@ Development tab.
 ## fit_k.py: shrinkage constants (by hand)
 
 ```bash
-python3 sharks-dashboard/fit_k.py kValues.json seasonPlayersSummary_skaters_2023.zip \
+python3 fit_k.py kValues.json seasonPlayersSummary_skaters_2023.zip \
   seasonPlayersSummary_skaters_2024.zip seasonPlayersSummary_skaters_2025.zip
 ```
 
@@ -144,7 +144,7 @@ docstring; `kValues` is fixed.
 ## build_dev.py: Development tab history (once)
 
 ```bash
-python3 sharks-dashboard/build_dev.py OUT_DIR
+python3 build_dev.py OUT_DIR
 ```
 
 Writes two fixed files: `devHistory`, every NHL skater-season from 2008-09 to 2025-26 with age on

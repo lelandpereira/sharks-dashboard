@@ -6,12 +6,12 @@ tab downloads, and what the tooltips say. They need Node, Playwright with its Ch
 in `package.json`: use the one already installed where you run them) and d3:
 
 ```bash
-cd sharks-dashboard/tools && npm install
+cd tools && npm ci
 ```
 
 Each tool takes:
 
-- `PAGE_DIR`: a folder holding the page's six files, such as `../page`, or a copy with your change.
+- `PAGE_DIR`: a folder holding the page's twelve files, such as `../page`, or a copy with your change.
 - `DATA_DIR`: a folder holding one `<id>.json` per data file, all 42 of them, named as the artifact
   names them (`skaters.json`, `skatersArchive.json`, `kValues.json`, …). `build_data.py` and
   `build_dev.py` write files named this way; `fit_k.py` takes the name to write, so give it
