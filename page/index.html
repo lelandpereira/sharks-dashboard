@@ -5,7 +5,7 @@
 <div class="sj">
   <header class="sj-head" id="overview">
     <div class="sj-head-top">
-      <p class="sj-eyebrow">San Jose Sharks · <span data-draw="seasonLabel" data-source="seasons">—</span> regular season</p>
+      <p class="sj-eyebrow"><span data-draw="teamName" data-part="full">—</span> · <span data-draw="seasonLabel" data-source="seasons">—</span> regular season</p>
       <div class="sj-head-controls">
         <div class="sj-field" id="ov-xg-field" title="The Overview's own setting, Adjusted by default; the other tabs keep theirs, Raw by default. Adjusted: MoneyPuck's flurry-, score- and venue-adjusted expected goals, with small samples pulled toward average. Raw: every number as it happened."><span id="ov-xg-label">Numbers</span>
           <div class="sj-seg" role="group" aria-labelledby="ov-xg-label" data-group="ovxg">
@@ -19,13 +19,16 @@
             <button type="button" data-value="raw" aria-pressed="true">Raw</button>
           </div>
         </div>
+        <label class="sj-field" for="team-pick">Team
+          <select id="team-pick" class="dash-select" data-draw="teamPick"></select>
+        </label>
         <label class="sj-field" for="season-pick">Season
           <select id="season-pick" class="dash-select" data-draw="seasonPick" data-source="seasons"></select>
         </label>
       </div>
     </div>
-    <h1 class="sj-title">Sharks dashboard</h1>
-    <p class="sj-asof">Games through <span data-draw="sum" data-source="ovSummary" data-field="through" data-row="0">—</span>. <span data-draw="updateLine" data-source="games">—</span> Past seasons are final.<span data-owner-only hidden> Need it sooner? Ask Claude to run the "Sharks dashboard daily refresh" task.</span></p>
+    <h1 class="sj-title"><span data-draw="teamName">—</span> dashboard</h1>
+    <p class="sj-asof">Games through <span data-draw="sum" data-source="ovSummary" data-field="through" data-row="0">—</span>. <span data-draw="updateLine" data-source="games" data-team-fixed>—</span> Past seasons are final.<span data-owner-only hidden> Need it sooner? Ask Claude to run the "Sharks dashboard daily refresh" task.</span></p>
   </header>
 
   <div class="sj-nav" role="tablist" aria-label="Dashboard views">
@@ -40,7 +43,7 @@
   </div>
 
   <div class="sj-tabpanel sj-ov" id="tab-overview" role="tabpanel" aria-labelledby="tabbtn-overview">
-  <section class="sj-section" id="overview-status" aria-label="Where the Sharks stand">
+  <section class="sj-section" id="overview-status" aria-label="Where the team stands">
     <div class="sj-ov-statusbox">
       <div class="sj-ov-status dash-skeleton" data-draw="ovStatus" data-source="ovStatus">—</div>
       <div class="sj-ov-status" data-draw="ovNext" data-source="ovNext" data-ov-current></div>
@@ -112,11 +115,11 @@
     <section class="sj-section" id="overview-last10">
       <div class="sj-section-head">
         <h2>Last 10 games</h2>
-        <p class="sj-note">Oldest first. Shading is the Sharks' share of expected goals in all situations, <span data-ovxg-only="adj">adjusted</span><span data-ovxg-only="raw" hidden>raw</span>: teal above 55%, red below 45%.</p>
+        <p class="sj-note">Oldest first. Shading is the <span data-draw="teamName" data-part="possessive">—</span> share of expected goals in all situations, <span data-ovxg-only="adj">adjusted</span><span data-ovxg-only="raw" hidden>raw</span>: teal above 55%, red below 45%.</p>
         <details class="sj-how"><summary>How to read this</summary><p>≠ marks a result that went against the xG share. Point at a game for 5-on-5 and all-situation xG.</p></details>
       </div>
       <div class="sj-ov-chips dash-skeleton" role="list" data-draw="ovLast10" data-source="ovLast10"></div>
-      <p class="sj-ov-more"><button type="button" class="sj-linkbtn" data-goto="league-strips">Sharks among NHL teams: all 14 measures →</button> · <button type="button" class="sj-linkbtn" data-goto="league-scatter">Every team's chances for and against →</button></p>
+      <p class="sj-ov-more"><button type="button" class="sj-linkbtn" data-goto="league-strips"><span data-draw="teamName">—</span> among NHL teams: all 14 measures →</button> · <button type="button" class="sj-linkbtn" data-goto="league-scatter">Every team's chances for and against →</button></p>
     </section>
 
   <section class="sj-section" id="overview-pulse">
@@ -144,7 +147,7 @@
   <section class="sj-section" id="overview-young" data-ov-current>
     <div class="sj-section-head">
       <h2>Young core</h2>
-      <p class="sj-note">Sharks 24 or under this season. Names open the Development tab.</p>
+      <p class="sj-note"><span data-draw="teamName">—</span> 24 or under this season. Names open the Development tab.</p>
       <details class="sj-how"><summary>How to read this</summary><p>Best and worst of the seven Development measures by same-age percentile among every NHL season since 2008-09, <span data-ovxg-only="adj">shrunk</span><span data-ovxg-only="raw" hidden>as observed</span>; then the closest finished comparable and what that player became.</p></details>
     </div>
     <ul class="sj-ov-young dash-skeleton" data-draw="ovYoung" data-source="ovYoung" data-near hidden></ul>
@@ -154,17 +157,17 @@
   <div class="sj-tabpanel" id="tab-team" role="tabpanel" aria-labelledby="tabbtn-team" hidden>
   <section class="sj-section" id="league">
     <div class="sj-section-head">
-      <h2>How the Sharks compare with the league</h2>
-      <p class="sj-note">Every team measure, season to date: all 32 teams on each row, better to the right, the Sharks as the large dot.</p>
+      <h2>How the <span data-draw="teamName">—</span> compare with the league</h2>
+      <p class="sj-note">Every team measure, season to date: all 32 teams on each row, better to the right, the <span data-draw="teamName">—</span> as the large dot.</p>
       <details class="sj-how"><summary>How to read this</summary>
-        <p>Each row places all 32 teams on one measure, with better to the right. The large dot is the Sharks and the gray line is the league median. Point at any dot to see the team.</p>
-        <p>The 5v5 shares are the Sharks' share of that event when both teams have five skaters; 50% is even. Rank is among all NHL teams. Expected goals, Corsi and Fenwick follow the Adjusted/Raw switch at the top, and the row also shows the other version. The 90% range is how far the share moves when the season's games are resampled. A last-10 change is "within noise" unless it is bigger than what resampling the games alone produces. The small line is the 10-game rolling share across the season, with the dashed line at 50%.</p>
+        <p>Each row places all 32 teams on one measure, with better to the right. The large dot is the team picked and the gray line is the league median. Point at any dot to see the team.</p>
+        <p>The 5v5 shares are the team's share of that event when both teams have five skaters; 50% is even. Rank is among all NHL teams. Expected goals, Corsi and Fenwick follow the Adjusted/Raw switch at the top, and the row also shows the other version. The 90% range is how far the share moves when the season's games are resampled. A last-10 change is "within noise" unless it is bigger than what resampling the games alone produces. The small line is the 10-game rolling share across the season, with the dashed line at 50%.</p>
         <p>The small line on the power play and penalty kill rows is the 10-game rolling PP% and PK% (season to date before game 10), from the NHL's per-game counts, with the dashed line at the NHL average for the season. Ten games hold about 30 power plays, so the line moves several points on one or two goals.</p>
       </details>
     </div>
     <figure class="sj-figure" id="league-strips">
-      <div class="sj-strips sj-strips-x dash-skeleton" data-source="leagueStrip" role="img" aria-label="Where the Sharks rank among NHL teams on fourteen team measures">
-        <div class="sj-strip-row sj-strip-head"><span></span><span class="sj-strip-ends"><span>← Worse</span><span>Better →</span></span><span class="sj-strip-val">Sharks · rank</span><span class="sj-strip-spark">10-game rolling</span><span class="sj-strip-more">Range, last 10, other version</span></div>
+      <div class="sj-strips sj-strips-x dash-skeleton" data-source="leagueStrip" role="img" aria-label="Where the team ranks among NHL teams on fourteen team measures">
+        <div class="sj-strip-row sj-strip-head"><span></span><span class="sj-strip-ends"><span>← Worse</span><span>Better →</span></span><span class="sj-strip-val"><span data-draw="teamName">—</span> · rank</span><span class="sj-strip-spark">10-game rolling</span><span class="sj-strip-more">Range, last 10, other version</span></div>
           <div class="sj-strip-row"><span>5v5 GF/60</span><div class="sj-strip" data-draw="strip" data-metric="gf60"></div><span class="sj-strip-val" data-draw="stripVal" data-metric="gf60"></span></div>
           <div class="sj-strip-row"><span>5v5 GA/60</span><div class="sj-strip" data-draw="strip" data-metric="ga60"></div><span class="sj-strip-val" data-draw="stripVal" data-metric="ga60"></span></div>
           <div class="sj-strip-row"><span>5v5 xGF%</span><div class="sj-strip" data-draw="strip" data-metric="xgf"></div><span class="sj-strip-val" data-draw="stripVal" data-metric="xgf"></span><div class="sj-spark sj-strip-spark" data-draw="spark" data-metric="xgf" data-source="trend"></div><span class="sj-strip-more">90% range <span data-draw="sum" data-source="summary" data-field="xgfLo" data-row="0">—</span>–<span data-draw="sum" data-source="summary" data-field="xgfHi" data-row="0">—</span> · <span data-draw="sum" data-source="summary" data-field="xgOtherModeLabel" data-row="0">—</span> <span data-draw="sum" data-source="summary" data-field="xgfOther" data-row="0">—</span>% (<span data-draw="sum" data-source="summary" data-field="xgfOtherRankLabel" data-row="0">—</span>)<br>Last <span data-draw="sum" data-source="summary" data-field="recentGames" data-row="0">—</span>: <span data-draw="sum" data-source="summary" data-field="xgfRecent" data-row="0">—</span>% (<span data-draw="sum" data-source="summary" data-field="xgfRecentDiff" data-row="0">—</span>), <span data-draw="sum" data-source="summary" data-field="xgfRecentVerdict" data-row="0">—</span></span></div>
@@ -185,7 +188,7 @@
     <div class="sj-grid2">
       <figure class="sj-figure" id="kpi-oz">
         <h3>Where the puck is at even strength</h3>
-        <div class="sj-zonesplit" data-draw="zoneSplit" data-source="standing" role="img" aria-label="Where the puck is while the Sharks play at even strength: offensive, neutral and defensive zone shares"></div>
+        <div class="sj-zonesplit" data-draw="zoneSplit" data-source="standing" role="img" aria-label="Where the puck is while the team plays at even strength: offensive, neutral and defensive zone shares"></div>
         <p class="sj-note">From NHL EDGE puck tracking. More time in the offensive zone means more time attacking and less defending. The black tick is the league median.</p>
       </figure>
       <figure class="sj-figure" id="league-scatter">
@@ -211,7 +214,7 @@
   <section class="sj-section" id="shots">
     <div class="sj-section-head">
       <h2>Where the shots come from</h2>
-      <p class="sj-note">Unblocked shot attempts as a rate per 60 minutes: each map is the Sharks minus the NHL average at the same strength, with the net at the top.</p>
+      <p class="sj-note">Unblocked shot attempts as a rate per 60 minutes: each map is the <span data-draw="teamName">—</span> minus the NHL average at the same strength, with the net at the top.</p>
       <details class="sj-how"><summary>How to read this</summary><p>Every unblocked shot attempt (goals, saves and misses; blocked shots are left out because their recorded location is the block, not the shot), placed where it was taken, spread over about 10 feet and turned into a rate per 60 minutes. Pointing at the ice gives the local rate against the league.</p></details>
     </div>
     <div class="sj-controls" id="shot-controls">
@@ -231,11 +234,11 @@
       </div>
     </div>
     <p class="sj-note" data-shotspan-only="last10" hidden>Ten games is thin for a map. In past seasons, a team's map from one 10-game stretch matched its map from the next 10 games only weakly (a correlation of about a fifth to two-fifths), against a little over half between the two halves of a season. Read only the largest, darkest areas.</p>
-    <p class="sj-note" data-shotst-only="pp" hidden>On the power play, the offence map is the Sharks' power play against the NHL's power plays, and the defence map is the shorthanded shots they allow against the NHL's shorthanded shots. Rates are per 60 minutes of 5-on-4.</p>
-    <p class="sj-note" data-shotst-only="pk" hidden>On the penalty kill, the defence map is the opponents' power play against the NHL's power plays, and the offence map is the Sharks' own shorthanded shots. Rates are per 60 minutes of 4-on-5.</p>
+    <p class="sj-note" data-shotst-only="pp" hidden>On the power play, the offence map is the <span data-draw="teamName" data-part="possessive">—</span> power play against the NHL's power plays, and the defence map is the shorthanded shots they allow against the NHL's shorthanded shots. Rates are per 60 minutes of 5-on-4.</p>
+    <p class="sj-note" data-shotst-only="pk" hidden>On the penalty kill, the defence map is the opponents' power play against the NHL's power plays, and the offence map is the <span data-draw="teamName" data-part="possessive">—</span> own shorthanded shots. Rates are per 60 minutes of 4-on-5.</p>
     <div class="sj-grid2">
       <figure class="sj-figure" id="shot-offence">
-        <h3>Offence: where the Sharks shoot from, against the NHL</h3>
+        <h3>Offence: where the <span data-draw="teamName">—</span> shoot from, against the NHL</h3>
         <div class="sj-legend" data-draw="shotLegend" data-side="for"></div>
         <div class="sj-chart sj-rink dash-skeleton" data-draw="shotMap" data-side="for" data-source="shots shotGrid shotGames"></div>
       </figure>
@@ -248,7 +251,7 @@
     <figure class="sj-figure" id="slot-zones">
       <h3>Slot and inner slot</h3>
       <p class="sj-note">The slot is the "home plate" from the goal posts out to the faceoff dots and straight on to the tops of the circles; the inner slot is its part below the dots, from the posts out to 11 feet either side of the middle. Both are drawn dashed on the maps.</p>
-      <details class="sj-how"><summary>How to read this</summary><p>They are public stand-ins: tracking companies such as Stathletes draw their own. Rank is among the NHL's teams, 1st = most, at the strength picked above; shading shows whether that is good (teal) or bad (red) for the Sharks.</p></details>
+      <details class="sj-how"><summary>How to read this</summary><p>They are public stand-ins: tracking companies such as Stathletes draw their own. Rank is among the NHL's teams, 1st = most, at the strength picked above; shading shows whether that is good (teal) or bad (red) for the team.</p></details>
       <p class="sj-note" data-draw="slotCheck">—</p>
       <div class="sj-tablewrap dash-skeleton">
         <table class="sj-table" id="slot-table" data-source="slotTable" data-row-key="rowId">
@@ -269,8 +272,8 @@
     <p class="sj-note" data-draw="mixLede">—</p>
     <figure class="sj-figure" id="mix-classes">
       <h3>Share of attempts and expected goals by class</h3>
-      <p class="sj-note">Shares are of the team's own 5-on-5 attempts or expected goals. Rank is among the NHL's teams, 1st = largest; the xG/60 rank is shaded teal where it helps the Sharks and red where it hurts.</p>
-      <details class="sj-how"><summary>How to read this</summary><p>Shooting % (Sharks shots) and save % (shots against) are goals on shots on goal, and they are noisy on samples this small. The luck range is where an average shooter or goalie lands 9 times in 10 on the same number of shots at the NHL rate for the class; a figure inside it says nothing yet, and only figures outside it are shaded.</p></details>
+      <p class="sj-note">Shares are of the team's own 5-on-5 attempts or expected goals. Rank is among the NHL's teams, 1st = largest; the xG/60 rank is shaded teal where it helps the team and red where it hurts.</p>
+      <details class="sj-how"><summary>How to read this</summary><p>Shooting % (the team's shots) and save % (shots against) are goals on shots on goal, and they are noisy on samples this small. The luck range is where an average shooter or goalie lands 9 times in 10 on the same number of shots at the NHL rate for the class; a figure inside it says nothing yet, and only figures outside it are shaded.</p></details>
       <div class="sj-tablewrap dash-skeleton">
         <table class="sj-table" id="mix-table" data-source="shotMix" data-row-key="rowId">
           <thead><tr><th data-field="label" class="sj-left">Class</th><th data-field="attShare">Attempts %</th><th data-field="attShareLg">NHL</th><th data-field="attShareRank">Rank</th><th data-field="xgShare" class="sj-sep">xG %</th><th data-field="xgShareLg">NHL</th><th data-field="xgShareRank">Rank</th><th data-field="xg60" class="sj-sep">xG/60</th><th data-field="xg60Lg">NHL</th><th data-field="xg60Rank">Rank</th><th data-field="sog" class="sj-sep">On goal</th><th data-field="finPct">Sh% / Sv% (noisy)</th><th data-field="finPctLg">NHL</th><th data-field="finRange">Luck range</th></tr></thead>
@@ -281,10 +284,10 @@
     </figure>
     <figure class="sj-figure" id="mix-trend">
       <h3>Rebound and rush share of expected goals, 10-game rolling</h3>
-      <p class="sj-note">Each point covers one Sharks game and the nine before it, so the line starts at game 10. Both charts use the same scale.</p>
+      <p class="sj-note">Each point covers one game and the nine before it, so the line starts at game 10. Both charts use the same scale.</p>
       <div class="sj-legend"><span><i class="sj-sw" style="width:14px;height:3px;background:var(--sj-orange)"></i>Rebounds</span><span><i class="sj-sw" style="width:14px;height:3px;background:var(--sj-slate)"></i>Rushes</span><span>Dashed: NHL average for the season shown</span></div>
       <div class="sj-grid2">
-        <div class="sj-figure"><h4 class="sj-h4">Sharks shots</h4><div class="sj-chart dash-skeleton" data-draw="mixTrend" data-side="for" data-source="mixTrend shotTeams"></div></div>
+        <div class="sj-figure"><h4 class="sj-h4"><span data-draw="teamName">—</span> shots</h4><div class="sj-chart dash-skeleton" data-draw="mixTrend" data-side="for" data-source="mixTrend shotTeams"></div></div>
         <div class="sj-figure"><h4 class="sj-h4">Shots against</h4><div class="sj-chart dash-skeleton" data-draw="mixTrend" data-side="against" data-source="mixTrend shotTeams"></div></div>
       </div>
     </figure>
@@ -305,7 +308,7 @@
           <button type="button" data-value="xg" aria-pressed="false">Expected goals</button>
         </div>
       </div>
-      <p class="sj-note">Per 60 minutes of the skater's own 5-on-5 time in Sharks games, for skaters with 100+ minutes.</p>
+      <p class="sj-note">Per 60 minutes of the skater's own 5-on-5 time in the team's games, for skaters with 100+ minutes.</p>
       <details class="sj-how"><summary>How to read this</summary><p>Shading compares each figure with the NHL average for the position, in the rows at the bottom. A rush or faceoff column rests on a handful of shots per skater: read only the big gaps.</p></details>
       <div class="sj-tablewrap dash-skeleton" data-mixskmetric-only="att">
         <table class="sj-table" id="mix-skaters-att" data-source="skaterMix" data-row-key="rowId">
@@ -358,7 +361,7 @@
             <button type="button" data-value="results" aria-pressed="false">Process vs results</button>
           </div>
         </div>
-        <p class="sj-note" data-view-only="results" hidden>Right of the dashed line, the Sharks out-chance opponents with this player on the ice. Above it, they outscore them. Far from the diagonal usually means luck that evens out.</p>
+        <p class="sj-note" data-view-only="results" hidden>Right of the dashed line, the <span data-draw="teamName">—</span> out-chance opponents with this player on the ice. Above it, they outscore them. Far from the diagonal usually means luck that evens out.</p>
         <p class="sj-note" data-view-only="offdef">Expected goals for and against per 60 minutes with this player on the ice. Up and right is better. Dashed lines are the NHL average rate.</p>
         <details class="sj-how"><summary>How to read this</summary><p>One dot per skater: their on-ice numbers for the time span picked above, the season to date or the team's last 10 games, as they happened. Expected goals follow the Adjusted/Raw switch at the top.</p></details>
         <div class="sj-legend">
@@ -493,7 +496,7 @@
           <button type="button" data-value="starts" aria-pressed="false">Against zone starts</button>
         </div>
       </div>
-      <p class="sj-note" data-zoneview-only="rank">Every Sharks skater ranked by the share of their even-strength ice time with the puck in the offensive zone, from NHL EDGE puck tracking.</p>
+      <p class="sj-note" data-zoneview-only="rank">Every skater ranked by the share of their even-strength ice time with the puck in the offensive zone, from NHL EDGE puck tracking.</p>
       <p class="sj-note" data-zoneview-only="starts" hidden>The same offensive-zone time, against where the skater's shifts start: the share of their faceoff shift starts that come in the offensive zone.</p>
       <details class="sj-how"><summary>How to read this</summary>
         <p data-zoneview-only="rank">The gray tick is the NHL average for the skater's position (<span data-draw="ozAvg" data-group="F">—</span>% for forwards, <span data-draw="ozAvg" data-group="D">—</span>% for defencemen); the line runs from it to the skater. The gray figure is EDGE's percentile at the skater's position. Select a name to open that skater's page.</p>
@@ -522,7 +525,7 @@
       <div class="sj-axis-caps" data-zoneview-only="starts" hidden><span>↑ 5v5 offensive-zone time %</span><span>Share of faceoff starts in the offensive zone →</span></div>
     </figure>
 
-    <figure class="sj-figure sj-units" id="skater-comp" data-skset-only="comp" hidden>
+    <figure class="sj-figure sj-units" id="skater-comp" data-skset-only="comp" hidden data-shift>
       <div class="sj-figure-head">
         <h3>Who each skater plays against</h3>
         <div class="sj-seg" role="group" aria-label="Sort skaters by" data-group="compsortsk">
@@ -530,6 +533,7 @@
           <button type="button" data-value="top" aria-pressed="false">Most time vs top lines</button>
         </div>
       </div>
+      <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
       <p class="sj-note">5-on-5 time against opponents' top, middle and depth lines, and on-ice xGF% against each, for skaters with 100+ minutes.</p>
       <details class="sj-how"><summary>How to read this</summary>
         <p>Every opponent's forwards are ranked by their 5-on-5 minutes a game: the three most-used make its top line, the next three its middle line, the rest its depth. Play counts as against a top line when at least two of the opposing forwards on the ice are top-line forwards (depth likewise; middle otherwise). It comes from both teams' NHL shift charts. It describes who they faced; it doesn't adjust anyone's numbers for it. Expected goals follow the Adjusted/Raw switch (Adjusted here means flurry-discounted).</p>
@@ -603,7 +607,7 @@
         <h3>Takeaways and giveaways</h3>
         <div class="sj-fly-row sj-fly-head"><span></span><span class="sj-fly-l" style="border: 0">← Giveaways</span><span class="sj-fly-r">Takeaways →</span><span class="sj-fly-net">Net</span></div>
         <div class="sj-hbars dash-skeleton" id="puck-battles-chart" data-draw="butterfly" data-left="giveaways" data-right="takeaways" data-source="roles" role="list" aria-label="Takeaways and giveaways by skater"></div>
-        <p class="sj-note">Arena scorers record these, so counts vary by rink. Compare Sharks with each other, not across teams.</p>
+        <p class="sj-note">Arena scorers record these, so counts vary by rink. Compare the team's players with each other, not across teams.</p>
       </figure>
     </div>
     <figure class="sj-figure" id="faceoffs-fig">
@@ -669,13 +673,13 @@
     </div>
     <figure class="sj-figure" id="pd-zone">
       <h3>Where the puck is when this skater is on the ice</h3>
-      <p class="sj-note">This skater's even-strength ice time split by where the puck is, from NHL EDGE puck tracking, beside the NHL average at their position and the Sharks as a team. The dashed line carries their offensive-zone share down to the other bars. The bottom row places them among every Sharks skater, with the NHL average at their position as a gray line.</p>
+      <p class="sj-note">This skater's even-strength ice time split by where the puck is, from NHL EDGE puck tracking, beside the NHL average at their position and the team as a whole. The dashed line carries their offensive-zone share down to the other bars. The bottom row places them among every skater on the team, with the NHL average at their position as a gray line.</p>
       <div class="sj-pdzone-grid">
         <div class="sj-pdzone-num">
           <div class="sj-kpi-label">5v5 OZ time %</div>
           <div class="sj-kpi-value"><span data-draw="pdEdgeStat" data-field="ozTime">—</span><span class="sj-kpi-unit">%</span></div>
           <div class="sj-kpi-meta"><span data-draw="pdEdgeStat" data-field="ozVsLeague">—</span> points against the NHL average at this skater's position</div>
-          <div class="sj-kpi-meta"><span data-draw="pdEdgeStat" data-field="ozTimePct" data-fmt="ordinal">—</span> percentile in the NHL · <span data-draw="pdEdgeStat" data-field="ozTeamRank" data-fmt="ordinal">—</span> of <span data-draw="pdEdgeStat" data-field="ozTeamCount">—</span> Sharks</div>
+          <div class="sj-kpi-meta"><span data-draw="pdEdgeStat" data-field="ozTimePct" data-fmt="ordinal">—</span> percentile in the NHL · <span data-draw="pdEdgeStat" data-field="ozTeamRank" data-fmt="ordinal">—</span> of <span data-draw="pdEdgeStat" data-field="ozTeamCount">—</span> <span data-draw="teamName">—</span></div>
           <div class="sj-kpi-meta"><span data-draw="pdEdgeStat" data-field="ozStarts">—</span>% of their faceoff starts come in the offensive zone</div>
         </div>
         <div>
@@ -684,14 +688,15 @@
             <span><i class="sj-sw sj-zone-nz" style="width: 12px; height: 10px"></i>Neutral zone</span>
             <span><i class="sj-sw sj-zone-dz" style="width: 12px; height: 10px"></i>Defensive zone</span>
           </div>
-          <div class="sj-pdzone-bars" data-draw="pdZoneBars" data-source="tracking standing" role="img" aria-label="This skater's even-strength zone split beside the NHL average at their position and the Sharks as a team"></div>
+          <div class="sj-pdzone-bars" data-draw="pdZoneBars" data-source="tracking standing" role="img" aria-label="This skater's even-strength zone split beside the NHL average at their position and the team as a whole"></div>
         </div>
       </div>
-      <div class="sj-pdzone-strip"><span>All Sharks skaters</span><div class="sj-strip" data-draw="pdZoneStrip" data-source="tracking"></div></div>
-      <p class="sj-pdzone-more"><button type="button" class="sj-linkbtn" data-goto="zone-time" data-goto-lens="skset=zone">Compare every Sharks skater's OZ time →</button></p>
+      <div class="sj-pdzone-strip"><span>All skaters on the team</span><div class="sj-strip" data-draw="pdZoneStrip" data-source="tracking"></div></div>
+      <p class="sj-pdzone-more"><button type="button" class="sj-linkbtn" data-goto="zone-time" data-goto-lens="skset=zone">Compare every skater's OZ time →</button></p>
     </figure>
-    <figure class="sj-figure" id="pd-comp">
+    <figure class="sj-figure" id="pd-comp" data-shift>
       <h3>Who this skater plays against</h3>
+      <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
       <p class="sj-note">This skater's 5-on-5 time split by the opposing line on the ice, beside the Sharks as a team, from both teams' NHL shift charts. An opponent's top line is its three forwards with the most 5-on-5 minutes a game, its middle line the next three, its depth the rest. The dashed line carries this skater's top-line share down to the team's bar. The table shows how the Sharks did with them on the ice against each.</p>
       <div class="sj-pdzone-grid">
         <div class="sj-pdzone-num sj-qc-num">
@@ -728,7 +733,7 @@
     <div class="sj-grid2">
       <figure class="sj-figure" id="pd-percentiles">
         <h3>Against the league</h3>
-        <p class="sj-note" data-pd-pool>5-on-5 percentiles among <span data-draw="pdPool">—</span> NHL <span data-draw="pdGroup">—</span> with <span data-draw="pdMin">—</span>+ minutes. 50 is average. For xGA/60, fewer is better, so a high percentile is good.<span data-xg-only="adj" hidden> Rows marked † are shrunk toward the position average by sample size, for this skater and for every peer alike; the faint tick is the observed percentile.</span> League and Sharks numbers use the same Adjusted/Raw setting.</p>
+        <p class="sj-note" data-pd-pool>5-on-5 percentiles among <span data-draw="pdPool">—</span> NHL <span data-draw="pdGroup">—</span> with <span data-draw="pdMin">—</span>+ minutes. 50 is average. For xGA/60, fewer is better, so a high percentile is good.<span data-xg-only="adj" hidden> Rows marked † are shrunk toward the position average by sample size, for this skater and for every peer alike; the faint tick is the observed percentile.</span> League and team numbers use the same Adjusted/Raw setting.</p>
         <p class="sj-note" data-pd-nopct hidden>This skater doesn't have enough 5-on-5 minutes yet for league percentiles.</p>
         <div class="sj-pct" data-source="percentiles tracking">
           <div class="sj-pct-row sj-pct-head"><span></span><div class="sj-pct-cells"><span class="sj-pct-val">Value</span><span></span><span class="sj-pct-num">Pctl</span></div></div>
@@ -851,7 +856,7 @@
         <div class="sj-chart dash-skeleton" data-draw="pdShotMix" data-source="shots shotTeams" style="min-height: 120px"></div>
       </div>
     </figure>
-    <figure class="sj-figure" id="pd-onice">
+    <figure class="sj-figure" id="pd-onice" data-shift>
       <div class="sj-figure-head">
         <h3>Shots with this skater on the ice vs on the bench, 5-on-5</h3>
         <div class="sj-seg" role="group" aria-label="What the maps count" data-group="pdonmetric">
@@ -859,6 +864,7 @@
           <button type="button" data-value="xg" aria-pressed="false">Expected goals</button>
         </div>
       </div>
+      <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
       <p class="sj-note" data-draw="pdOnIceNote">—</p>
       <div class="sj-grid2">
         <div class="sj-figure"><h4 class="sj-h4">Sharks shots</h4><div class="sj-chart sj-rink dash-skeleton" data-draw="pdOnIceMap" data-side="for" data-source="shots shotGames skaterGames"></div></div>
@@ -871,8 +877,8 @@
   <div class="sj-tabpanel" id="tab-dev" role="tabpanel" aria-labelledby="tabbtn-dev" hidden>
   <section class="sj-section" id="dev">
     <div class="sj-section-head">
-      <h2>Are the young Sharks on track?</h2>
-      <p class="sj-note">Every skater on the Sharks this season who is 24 or under (age on February 1 of the season) and has played for them, set against every NHL skater-season at the same age and position since 2008-09 with 200+ minutes at 5-on-5. Rates are era indexes: 100 is that season's NHL average for forwards or for defencemen, so a 2010 season and a 2025 season compare on one footing. On-ice and relative xGF% are shares, the same in every era, so they stay in percentage points.<span data-xg-only="adj" hidden> This season's figures are pulled toward the NHL average by how noisy each stat is over the minutes played, with a 90% range; past seasons are as they happened.</span><span data-xg-only="raw"> This season's figures are as they happened, like past seasons'.</span> This tab always shows the current season, whatever season the page is set to.</p>
+      <h2>Are the young <span data-draw="teamName">—</span> on track?</h2>
+      <p class="sj-note">Every skater on the <span data-draw="teamName">—</span> this season who is 24 or under (age on February 1 of the season) and has played for them, set against every NHL skater-season at the same age and position since 2008-09 with 200+ minutes at 5-on-5. Rates are era indexes: 100 is that season's NHL average for forwards or for defencemen, so a 2010 season and a 2025 season compare on one footing. On-ice and relative xGF% are shares, the same in every era, so they stay in percentage points.<span data-xg-only="adj" hidden> This season's figures are pulled toward the NHL average by how noisy each stat is over the minutes played, with a 90% range; past seasons are as they happened.</span><span data-xg-only="raw"> This season's figures are as they happened, like past seasons'.</span> This tab always shows the current season, whatever season the page is set to.</p>
     </div>
     <div class="sj-dev-cards dash-skeleton" data-draw="devCards" data-source="devPct devComps"></div>
   </section>
@@ -927,7 +933,7 @@
           <tbody data-draw="devCompRows"></tbody>
         </table>
       </div>
-      <p class="sj-note">Read with care. Survivorship: the pool holds only players who reached the NHL, and a young Shark whose path looks like a star's at 20 still faces the odds of all the 20-year-olds who never stuck. Production only: the matching sees points, shots, on-ice shares, ice time and games, not skating, defensive detail, size or injuries. Partial season: this season counts with the games played so far<span data-xg-only="adj" hidden>, shrunk toward the NHL average</span>, so the matches will move as it fills in. Career GP runs through 2025-26.</p>
+      <p class="sj-note">Read with care. Survivorship: the pool holds only players who reached the NHL, and a young player whose path looks like a star's at 20 still faces the odds of all the 20-year-olds who never stuck. Production only: the matching sees points, shots, on-ice shares, ice time and games, not skating, defensive detail, size or injuries. Partial season: this season counts with the games played so far<span data-xg-only="adj" hidden>, shrunk toward the NHL average</span>, so the matches will move as it fills in. Career GP runs through 2025-26.</p>
       <p class="sj-credit">Data: MoneyPuck.com · birth dates and draft: NHL</p>
     </figure>
   </section>
@@ -1030,7 +1036,7 @@
       <p class="sj-credit">Data: MoneyPuck.com</p>
     </figure>
 
-    <figure class="sj-figure sj-units" id="line-comp" data-llens-only="comp" hidden>
+    <figure class="sj-figure sj-units" id="line-comp" data-llens-only="comp" hidden data-shift>
       <div class="sj-figure-head">
         <h3>Time against each opposing line, and xGF% against each</h3>
         <div class="sj-seg" role="group" aria-label="Sort by" data-group="compsort">
@@ -1038,6 +1044,7 @@
           <button type="button" data-value="top" aria-pressed="false">Most time vs top lines</button>
         </div>
       </div>
+      <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
       <div class="sj-legend">
         <span><i class="sj-sw sj-qc-sw sj-qc-top"></i>vs top lines</span>
         <span><i class="sj-sw sj-qc-sw sj-qc-mid"></i>vs middle lines</span>
@@ -1112,8 +1119,9 @@
         </details>
         <p class="sj-credit">Data: MoneyPuck.com</p>
       </figure>
-      <figure class="sj-figure" id="unit-comp">
+      <figure class="sj-figure" id="unit-comp" data-shift>
         <h3>Who it played against</h3>
+      <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
         <div class="sj-legend">
           <span><i class="sj-sw sj-qc-sw sj-qc-top"></i>vs top lines</span>
           <span><i class="sj-sw sj-qc-sw sj-qc-mid"></i>vs middle lines</span>
@@ -1135,7 +1143,7 @@
         <p class="sj-credit">Data: NHL shift charts and time-on-ice reports, MoneyPuck.com</p>
       </figure>
     </div>
-    <figure class="sj-figure" id="danger-games">
+    <figure class="sj-figure" id="danger-games" data-shift>
       <div class="sj-figure-head">
         <h3>Game by game <span class="sj-h-count" data-draw="lgCount" data-source="unitGames unitDanger"></span></h3>
         <div class="sj-legend">
@@ -1144,12 +1152,13 @@
           <span><i class="sj-sw sj-sw-dash"></i>50%</span>
         </div>
       </div>
+      <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
       <details class="sj-how"><summary>How to read this</summary>
         <p>Each dot is one game the line or pairing played 3 or more minutes together at 5-on-5: its share of the expected goals with all its players on the ice. One game is only a handful of chances, so dots swing from 0% to 100%; the rolling line pools its last 5 games together to show the trend, dashed where 10 or more games separate two of them. Minutes come from the NHL's shift charts, so they can differ a little from MoneyPuck's minutes above. Expected goals follow the Adjusted/Raw switch.</p>
       </details>
       <p class="sj-note sj-lg-sum" data-draw="lgSummary" data-source="unitGames unitDanger"></p>
       <div class="sj-chart dash-skeleton" data-draw="lgChart" data-source="unitGames unitDanger" style="min-height: 260px"></div>
-      <div class="sj-axis-caps"><span></span><span>Sharks game number →</span></div>
+      <div class="sj-axis-caps"><span></span><span>Team game number →</span></div>
       <details class="sj-tableview"><summary>Show as table</summary>
       <div class="sj-tablewrap dash-skeleton">
         <table class="sj-table" data-source="unitGames unitDanger">
@@ -1262,7 +1271,7 @@
           <select id="goalie-shot-pick" class="dash-select" data-draw="goalieShotPick" data-source="shots goalieStats"></select>
         </label>
       </div>
-      <p class="sj-note">Every unblocked shot the goalie faced for the Sharks this season, in all situations, misses included. Bigger and darker red means more expected goals; a ring marks a goal. Shots from beyond the blue line are left off.</p>
+      <p class="sj-note">Every unblocked shot the goalie faced for the <span data-draw="teamName">—</span> this season, in all situations, misses included. Bigger and darker red means more expected goals; a ring marks a goal. Shots from beyond the blue line are left off.</p>
       <div class="sj-chart sj-rink sj-rink-narrow dash-skeleton" data-draw="goalieShotMap" data-source="shots goalieStats"></div>
     </figure>
   </section>
@@ -1279,7 +1288,7 @@
         <dt>Goals % (GF%)</dt><dd>Share of actual goals. It moves a lot over a few dozen games, so read it next to xGF%.</dd>
         <dt>GF/60, GA/60</dt><dd>Goals scored and allowed per 60 minutes of 5-on-5 play, a team's raw scoring and keeping-it-out-of-the-net rates. Like GF%, they swing with shooting and goaltending luck; xGF/60 and xGA/60 are the steadier versions.</dd>
         <dt>Rel xGF</dt><dd>On-ice xGF% minus the team's xGF% while the player is on the bench, in percentage points. MoneyPuck publishes adjusted expected goals on the ice but not on the bench, so in Adjusted mode the bench figure is the raw one scaled by the team's own adjusted-to-raw ratio over the same games. League percentiles use the same approximation for every skater.</dd>
-        <dt>Adjusted and Raw</dt><dd>The switch at the top sets how every tab but the Overview counts; Raw is the default. The Overview has its own switch in the same place, Adjusted by default, and each keeps its own setting. Raw shows every number as it happened: MoneyPuck's expected goals and shot attempts as recorded, with nothing pulled toward an average. Adjusted uses MoneyPuck's flurry-, score- and venue-adjusted version. Flurry: a burst of rebounds in a few seconds can't produce more than one goal, so later shots in the burst count for less. Score: teams that trail shoot more and teams that lead sit back, so shots are weighted by the score at the time. Venue: some rinks' scorers log shots closer or farther than others, and home teams get a small edge, so each shot is corrected for where it was taken. Corsi and Fenwick switch to MoneyPuck's score-adjusted attempts. Chances %, goals and everything outside 5-on-5 xG never get MoneyPuck's adjustments. Adjusted mode also pulls skaters', lines' and young Sharks' small samples toward average, with a 90% range (see Shrunk toward average). Sharks and league numbers always use the same setting, and tooltips show the other version of expected goals.</dd>
+        <dt>Adjusted and Raw</dt><dd>The switch at the top sets how every tab but the Overview counts; Raw is the default. The Overview has its own switch in the same place, Adjusted by default, and each keeps its own setting. Raw shows every number as it happened: MoneyPuck's expected goals and shot attempts as recorded, with nothing pulled toward an average. Adjusted uses MoneyPuck's flurry-, score- and venue-adjusted version. Flurry: a burst of rebounds in a few seconds can't produce more than one goal, so later shots in the burst count for less. Score: teams that trail shoot more and teams that lead sit back, so shots are weighted by the score at the time. Venue: some rinks' scorers log shots closer or farther than others, and home teams get a small edge, so each shot is corrected for where it was taken. Corsi and Fenwick switch to MoneyPuck's score-adjusted attempts. Chances %, goals and everything outside 5-on-5 xG never get MoneyPuck's adjustments. Adjusted mode also pulls skaters', lines' and young players' small samples toward average, with a 90% range (see Shrunk toward average). Team and league numbers always use the same setting, and tooltips show the other version of expected goals.</dd>
         <dt>Shrunk toward average</dt><dd>Adjusted mode only; Raw shows every number as it happened. A skater with few minutes can post an extreme number by luck. The page pulls each skater's on-ice xGF%, Rel xGF, xGF/60, xGA/60, points/60 and ixG/60 toward the NHL average at the skater's position: shrunk = (minutes × own number + k × average) ÷ (minutes + k). k is the number of 5-on-5 minutes at which half of what we see is real skill and half is noise. It was measured on every NHL skater over 2023-24 to 2025-26 by comparing each skater's odd-numbered games with their even-numbered games: about 320 minutes for a forward's adjusted xGF% and 390 for a defenceman's, 210 and 380 for xGF/60, 480 and 470 for xGA/60, 380 and 1,190 for points/60, 375 and 250 for ixG/60, and 570 and 1,430 for Rel xGF. A defenceman's points and relative numbers take far longer to mean something. Lines and pairings are pulled toward 50% the same way. Faded rows and dots have fewer minutes than k.</dd>
         <dt>High, medium and low danger</dt><dd>MoneyPuck's three tiers of unblocked shot attempts by the chance its model gives each of becoming a goal: high danger 20% or more, medium 8% to 20%, low under 8%. Every unblocked attempt falls in exactly one. The NHL average per 60 is every team's 5-on-5 attempts at that level over every team's 5-on-5 minutes, the same for chances for and against.</dd>
         <dt>Quality of competition</dt><dd>Who a line, pairing or skater played against at 5-on-5, from both teams' NHL shift charts (or, for a game with none, the NHL's time-on-ice reports for both teams). Each opponent's forwards are ranked by their 5-on-5 minutes a game this season (MoneyPuck): the three with the most make its top line, the next three its middle line, the rest its depth. The cuts come from forwards who have played at least a quarter of their team's games. A stretch of play counts as against a top line when two or more of the opposing forwards on the ice are top-line forwards, against depth when two or more are depth forwards, and against a middle line otherwise. Opposing defencemen aren't graded. "Opposing forwards average X minutes a game" is the same idea as one number. xGF% against each kind of line uses the 5-on-5 shots in MoneyPuck's shot file, by who was on the ice at the shot's second; in Adjusted mode the expected goals are flurry-discounted. Minutes here are the time the players were on the ice together at 5-on-5 in the shift charts, so they can differ a little from MoneyPuck's minutes together in the lists above. They differ more when a player sometimes lined up at another position (a defenceman used at forward, say), because MoneyPuck counts a line or pairing by where its players lined up. It describes the matchups and doesn't adjust anyone's numbers for them. A traded player is ranked on the team MoneyPuck lists them with now.</dd>
@@ -1290,11 +1299,11 @@
         <dt>Expected goals on the maps</dt><dd>Adjusted mode uses each shot's xG discounted for flurries: the second and later shots in a run of the same team's attempts, each within 3 seconds of the last, count only the chance that the earlier ones hadn't already scored. Score and venue adjustments reweight whole teams, not locations, so the maps leave them out; their totals can differ slightly from the Team tab's. Over all teams, this flurry-discounted xG runs on average 2–3% above MoneyPuck's own flurry-adjusted totals. Raw mode uses MoneyPuck's xG as it is.</dd>
         <dt>Slot and inner slot</dt><dd>Coordinate polygons in feet, with the net at x = 89 and the middle of the ice at y = 0. Slot: (89, ±3) out to the faceoff dots at (69, ±22), then straight to the tops of the circles at (54, ±22). Inner slot: (89, ±3) out to (69, ±11). The slot counts include the inner slot. These are public stand-ins; Stathletes' "inner slot" is its own proprietary zone and it also counts blocked shots.</dd>
         <dt>On ice vs on the bench</dt><dd>The NHL's shift charts (or, for a game with none, its time-on-ice report) say who was on the ice; a skater counts for a shot when a shift starts before the shot and ends at or after it. Matching them to the shot file reproduces MoneyPuck's own on-ice totals for Sharks skaters to within about 1% for attempts and 2–3% for expected goals. A game for which the NHL has published neither is left out of these maps, which say how many games they use.</dd>
-        <dt>Rebound, rush, off a faceoff, other in-zone</dt><dd>One class per 5-on-5 unblocked attempt, tested in this order. Rebound: MoneyPuck's rebound flag, set when the event before the shot was the same team's shot on goal or missed shot, within 3 seconds (a blocked attempt doesn't count). Rush: MoneyPuck's data dictionary defines a rush shot as one whose previous event was in another zone, within 4 seconds. MoneyPuck's own rush column is set only when that previous event was itself a shot attempt, under 0.1% of shots, so this page applies the dictionary's rule to every kind of previous event (hits, giveaways, takeaways, faceoffs and so on); about 2 to 3% of attempts qualify. Off a faceoff: the previous event was a faceoff in the attacking zone, within 4 seconds. Other in-zone: everything else. Only recorded events count, so these are timing rules, not tracked zone entries. How events are recorded has shifted over the years (in 2021–22 the league-wide shares of rebounds and faceoff shots were well below today's), so compare the Sharks with the league in the same season, not one season with another.</dd>
-        <dt>Shot types</dt><dd>MoneyPuck's shot type for each unblocked attempt, from the NHL's play-by-play: wrist, snap, slap, backhand, tip or deflection (grouped) and wraparound. Shot type is a scorer's call, and scorers differ by rink: San Jose's home scorer logs far fewer snap shots than other rinks, so the Sharks' wrist and snap shares are compared only as a pair.</dd>
+        <dt>Rebound, rush, off a faceoff, other in-zone</dt><dd>One class per 5-on-5 unblocked attempt, tested in this order. Rebound: MoneyPuck's rebound flag, set when the event before the shot was the same team's shot on goal or missed shot, within 3 seconds (a blocked attempt doesn't count). Rush: MoneyPuck's data dictionary defines a rush shot as one whose previous event was in another zone, within 4 seconds. MoneyPuck's own rush column is set only when that previous event was itself a shot attempt, under 0.1% of shots, so this page applies the dictionary's rule to every kind of previous event (hits, giveaways, takeaways, faceoffs and so on); about 2 to 3% of attempts qualify. Off a faceoff: the previous event was a faceoff in the attacking zone, within 4 seconds. Other in-zone: everything else. Only recorded events count, so these are timing rules, not tracked zone entries. How events are recorded has shifted over the years (in 2021–22 the league-wide shares of rebounds and faceoff shots were well below today's), so compare a team with the league in the same season, not one season with another.</dd>
+        <dt>Shot types</dt><dd>MoneyPuck's shot type for each unblocked attempt, from the NHL's play-by-play: wrist, snap, slap, backhand, tip or deflection (grouped) and wraparound. Shot type is a scorer's call, and scorers differ by rink: San Jose's home scorer logs far fewer snap shots than other rinks, so wrist and snap shares are compared only as a pair.</dd>
         <dt>Development tab: age, pool and era index</dt><dd>Age is a skater's age on February 1 of the season. The pool is every NHL skater-season from 2008-09 to 2025-26 with 200 or more minutes at 5-on-5, split into forwards and defencemen. An era index is 100 x a rate / that season's NHL average for the position, where the average is a league total (all the position's points over all their minutes, so each skater counts by ice time or games): 5-on-5 primary points and individual expected goals per 60 of 5-on-5 time, all-situation points per 60 of all-situation time, time on ice per game and Game Score per game. On-ice xGF% follows the Adjusted/Raw switch; relative xGF% is always raw, since there is no adjusted off-ice figure.</dd>
         <dt>Development tab: this season's estimate</dt><dd>In Raw mode, this season's rate as it happened, with no range, placed among pool seasons as they happened. In Adjusted mode, this season's rate pulled toward this season's NHL average for the position: (n x observed + k x average) / (n + k), with n the minutes (games for Game Score) and k the same noise constant the rest of the page uses for that stat; primary points per 60 and all-situation points per 60 have their own k, fitted the same way. The 90% range is ±1.645 x √(σ² / (n + k)). Time on ice per game is a coach's choice rather than a noisy outcome, so it is not pulled. The percentile is the share of pool seasons at the same age and position below the estimate (ties count half), and the range in brackets is the percentiles of the two ends of the 90% range. Pool seasons count as they happened, not pulled in, so an estimate sits a little nearer the middle than the same observed value would; percentiles print from the 1st to the 99th.</dd>
-        <dt>Comparables and similarity</dt><dd>For each age from 18 up to the young Shark's age this season, at which either player was in the NHL: the difference in the share of the season's games played (one standard deviation = 30% of a season), plus, where both played, the difference in ice time per game (era index) and the mean squared difference over six production measures (5-on-5 primary points/60, all-situation points/60, 5-on-5 ixG/60 and Game Score/GP as era indexes, on-ice and relative xGF%), each in standard deviations of the pool seasons at 18–24 and each season pulled toward its average like this season's in Adjusted mode (as it happened in Raw). The production part counts in proportion to the smaller of the two players' 5-on-5 minutes that season (half at 250 minutes), so a few games say little. The distance is the mean over those ages, and similarity = 100 x e^(−distance / 4).</dd>
+        <dt>Comparables and similarity</dt><dd>For each age from 18 up to the young player's age this season, at which either player was in the NHL: the difference in the share of the season's games played (one standard deviation = 30% of a season), plus, where both played, the difference in ice time per game (era index) and the mean squared difference over six production measures (5-on-5 primary points/60, all-situation points/60, 5-on-5 ixG/60 and Game Score/GP as era indexes, on-ice and relative xGF%), each in standard deviations of the pool seasons at 18–24 and each season pulled toward its average like this season's in Adjusted mode (as it happened in Raw). The production part counts in proportion to the smaller of the two players' 5-on-5 minutes that season (half at 250 minutes), so a few games say little. The distance is the mean over those ages, and similarity = 100 x e^(−distance / 4).</dd>
         <dt>PDO</dt><dd>On-ice shooting % plus on-ice save %. About 1.000 is normal. Far above or below usually comes back toward it, so it flags luck.</dd>
         <dt>ixG and G−ixG</dt><dd>Individual expected goals from the player's own shots, and actual goals minus that. Positive means finishing above expectation.</dd>
         <dt>Game Score</dt><dd>Dom Luszczyszyn's single-game rating, scaled so about 1.0 is a point's worth: 0.75 per goal, 0.7 per primary and 0.55 per secondary assist, 0.075 per shot on goal, 0.05 per block, ±0.15 per penalty drawn or taken, ±0.01 per faceoff won or lost, ±0.05 per 5-on-5 shot attempt for or against and ±0.15 per 5-on-5 goal for or against while on the ice. MoneyPuck computes it; GS/GP is the season total divided by games.</dd>
@@ -1316,6 +1325,7 @@
   </details>
 </div>
 
+<script src="teams.js"></script>
 <script src="calcs.js"></script>
 
 <script>
@@ -1511,8 +1521,9 @@
   // The "Sharks dashboard daily refresh" scheduled task starts at 6:59 AM Eastern and takes about two minutes.
   // A page can't start it (it lives in Claude Code, not in the viewer's connectors), so the page only says when.
   const REFRESH_AT = { zone: 'America/New_York', hour: 7, minute: 0 };
+  // The Sharks' games file, whichever team is picked: every team's file is built in the same run, and only it says when.
   const builtAt = () => {
-    const d = sjSeason.data('games');
+    const d = sjTeam.homeData('games');
     const m = d.status === 'ok' && Array.isArray(d.meta) ? d.meta.find((x) => x && x.label === 'Built') : null;
     const t = m ? Date.parse(m.value) : NaN;
     return Number.isFinite(t) ? new Date(t) : null;
@@ -1828,7 +1839,7 @@
     if (!d) return;
     if (d.status !== 'ok' || !Array.isArray(d.data)) return message(el, "Game data didn't load.");
     if (!d.data.length) return message(el, 'No games played yet this season.');
-    shareChart(el, d.data, 'Sharks 5-on-5 expected-goal share and Corsi share by game, with 10-game rolling averages', (r) => [
+    shareChart(el, d.data, `${sjTeam.info().name} 5-on-5 expected-goal share and Corsi share by game, with 10-game rolling averages`, (r) => [
       `Game ${r.n} · ${day(r.date)} ${r.homeAway === 'home' ? 'vs' : 'at'} ${r.opponent}`,
       r.goalsFor == null ? '' : r.result === 'SO' ? `Shootout after ${r.goalsFor}–${r.goalsAgainst}` : `${r.result === 'W' ? 'Won' : 'Lost'} ${r.goalsFor}–${r.goalsAgainst}`,
       `This game: xGF% ${fmt('xgf', r.xgf)} · CF% ${fmt('cf', r.cf)}`,
@@ -2074,7 +2085,7 @@
       { label: r.last, me: true, source: 'tracking', where: who, fields: ['ozTime', 'nzTime', 'dzTime'], v: [r.ozTime, r.nzTime, r.dzTime] },
       r.ozLeague != null && r.nzLeague != null && r.dzLeague != null
         ? { label: `NHL ${r.pos === 'D' ? 'defencemen' : 'forwards'}`, source: 'tracking', where: who, fields: ['ozLeague', 'nzLeague', 'dzLeague'], v: [r.ozLeague, r.nzLeague, r.dzLeague] } : null,
-      team ? { label: 'Sharks team', source: 'standing', row: '0', fields: ['oz', 'nz', 'dz'], v: [team.oz, team.nz, team.dz] } : null,
+      team ? { label: `${sjTeam.info().name} team`, source: 'standing', row: '0', fields: ['oz', 'nz', 'dz'], v: [team.oz, team.nz, team.dz] } : null,
     ].filter(Boolean);
     const mark = (row, i) => {
       const s = node('span', null, fmt(row.fields[i], row.v[i]));
@@ -2200,7 +2211,7 @@
     const name = playerRow('season')?.name ?? 'Skater';
     shareChart(el, rows, `${name}: on-ice 5-on-5 expected-goal share and Corsi share by game, with 10-game rolling averages`, (r) => [
       `Game ${r.n} · ${day(r.date)} ${r.matchup}`,
-      r.result ? `Sharks ${r.result.replace(/^W /, 'won ').replace(/^L /, 'lost ').replace(/^SO /, 'went to a shootout, ')}` : '',
+      r.result ? `${sjTeam.info().name} ${r.result.replace(/^W /, 'won ').replace(/^L /, 'lost ').replace(/^SO /, 'went to a shootout, ')}` : '',
       `TOI ${r.toiText} · ${r.g} G, ${r.a} A`,
       `This game: xGF% ${fmt('xgf', r.xgf)} · CF% ${fmt('cf', r.cf)}`,
       `10-game: xGF% ${fmt('xgf', r.xgfRoll)} · CF% ${fmt('cf', r.cfRoll)}`,
@@ -2341,7 +2352,7 @@
     const r = d3.scaleSqrt().domain([0, d3.max(pts, (p) => p.toi5) || 1]).range([2.5, 10]);
     const tick = results ? (v) => `${v}%` : d3.format('.1f');
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H).attr('role', 'img')
-      .attr('aria-label', `Sharks skaters by on-ice ${results ? 'expected-goal share and goal share' : 'expected goals for and against per 60'} at 5-on-5, ${span}`);
+      .attr('aria-label', `${sjTeam.info().name} skaters by on-ice ${results ? 'expected-goal share and goal share' : 'expected goals for and against per 60'} at 5-on-5, ${span}`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(x.ticks(5)).join('line')
       .attr('x1', (v) => x(v)).attr('x2', (v) => x(v)).attr('y1', m.top).attr('y2', H - m.bottom);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(y.ticks(5)).join('line')
@@ -2926,7 +2937,7 @@
     const x = d3.scaleLinear().domain([xd[0] - 0.1, xd[1] + 0.1]).nice().range([m.left, W - m.right]);
     const y = d3.scaleLinear().domain([yd[1] + 0.1, yd[0] - 0.1]).nice().range([H - m.bottom, m.top]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
-      .attr('role', 'img').attr('aria-label', `NHL teams by 5-on-5 ${goals ? 'goals' : 'expected goals'} for and against per 60, Sharks highlighted`);
+      .attr('role', 'img').attr('aria-label', `NHL teams by 5-on-5 ${goals ? 'goals' : 'expected goals'} for and against per 60, ${sjTeam.info().name} highlighted`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(x.ticks(5)).join('line')
       .attr('x1', (v) => x(v)).attr('x2', (v) => x(v)).attr('y1', m.top).attr('y2', H - m.bottom);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(y.ticks(5)).join('line')
@@ -2949,7 +2960,7 @@
     if (me) {
       const right = x(me.f) < W - 60;
       svg.append('text').attr('class', 'sj-endlabel').attr('x', x(me.f) + (right ? 11 : -11)).attr('y', y(me.a))
-        .attr('dy', '0.35em').attr('text-anchor', right ? 'start' : 'end').text('Sharks');
+        .attr('dy', '0.35em').attr('text-anchor', right ? 'start' : 'end').text(sjTeam.info().name);
     }
     el.replaceChildren(svg.node());
     const tip = makeTip(el);

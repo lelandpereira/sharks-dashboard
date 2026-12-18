@@ -601,3 +601,9 @@
   .sj-lg-hover { fill: none; stroke: var(--sj-ink); stroke-width: 1.5; pointer-events: none; }
   .sj-lg-sum:empty { display: none; }
   .sj-lg-sum strong { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+
+/* Another team picked: the parts built from both teams' NHL shift charts say they are the Sharks' only for now. */
+.sj-away-note { display: none; }
+.sj.sj-away .sj-away-note { display: block; }
+.sj.sj-away [data-shift] > :not(h3):not(.sj-figure-head):not(.sj-away-note),
+.sj.sj-away [data-shift] > .sj-figure-head > :not(h3) { display: none !important; }

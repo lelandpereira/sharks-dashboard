@@ -353,7 +353,7 @@
     const keep = (now, past) => now.concat(past).filter((r) => r.season === season);
     const allLeague = keep(leagueNow, leaguePast);
     const games = keep(gamesNow, gamesPast);
-    const team = 'SJS';
+    const team = sjTeam.code();
     const league = allLeague.filter((t) => t.situation === '5on5');
     const lastN = 10;
     const regularMinutes = 100;
@@ -597,7 +597,7 @@
       const adj = dash.params().xg === 'adj';
       const league = keep(leagueNow, leaguePast);
       const minMinutes = 100;
-      const team = 'SJS';
+      const team = sjTeam.code();
       const lowerIsBetter = ['xga60'];
       const pct = (f, a) => (f + a > 0 ? (100 * f) / (f + a) : null);
       const per60 = (n, sec) => (n * 3600) / sec;
@@ -756,7 +756,7 @@
       const season = String(dash.params().season || '') || (gamesNow[0] ? gamesNow[0].season : '');
       const keep = (now, past) => now.concat(past).filter((r) => r.season === season);
       const teams = keep(teamsNow, teamsPast);
-      const name = 'San Jose Sharks';
+      const name = sjTeam.info().full;
       const ordinal = (n) => {
         const s = ['th', 'st', 'nd', 'rd'];
         const v = n % 100;
@@ -790,7 +790,7 @@
     fn: (gamesNowSt, gamesPastSt, gamesNow) => {
       const season = String(dash.params().season || '') || (gamesNow[0] ? gamesNow[0].season : '');
       const rows = gamesNowSt.concat(gamesPastSt).filter((r) => r.season === season);
-      const games = rows.filter((r) => r.team === 'SJS').sort((a, b) => a.gameDate.localeCompare(b.gameDate) || a.gameId - b.gameId);
+      const games = rows.filter((r) => r.team === sjTeam.code()).sort((a, b) => a.gameDate.localeCompare(b.gameDate) || a.gameId - b.gameId);
       const nhl = rows.find((r) => r.team === 'NHL');
       const span = 10;
       const pp = (goals, opps) => (opps > 0 ? Math.round((1000 * goals) / opps) / 10 : null);
@@ -823,7 +823,7 @@
     const season = String(picked || '') || (gamesNow[0] ? gamesNow[0].season : '');
     const keep = (now, past) => now.concat(past).filter((r) => r.season === season);
     const league = keep(leagueNow, leaguePast);
-    const team = 'SJS';
+    const team = sjTeam.code();
     const round = (x, dp) => Math.round(x * 10 ** dp) / 10 ** dp;
     const ordinal = (n) => {
       const s = ['th', 'st', 'nd', 'rd'];
@@ -993,9 +993,11 @@
       };
       const mp = (sit) => league.filter((t) => t.situation === sit);
       const abbr = (t) => t.team;
-      const isSJ = (t) => t.team === 'SJS';
+      const me = sjTeam.code();
+      const isSJ = (t) => t.team === me;
       const full = (t) => t.teamFullName;
-      const isSJfull = (t) => t.teamFullName === 'San Jose Sharks';
+      const meFull = sjTeam.info().full;
+      const isSJfull = (t) => t.teamFullName === meFull;
       const xgAdj = (t) => share(t.flurryScoreVenueAdjustedxGoalsFor, t.flurryScoreVenueAdjustedxGoalsAgainst);
       const xgRaw = (t) => share(t.xGoalsFor, t.xGoalsAgainst);
       const cfAdj = (t) => share(t.scoreAdjustedShotsAttemptsFor, t.scoreAdjustedShotsAttemptsAgainst);
@@ -1032,7 +1034,7 @@
       xga60Other: r60(adj ? t.xGoalsAgainst : t.flurryScoreVenueAdjustedxGoalsAgainst, t),
       gf60: r60(t.goalsFor, t),
       ga60: r60(t.goalsAgainst, t),
-      sharks: t.team === 'SJS',
+      sharks: t.team === sjTeam.code(),
     }));
   };
   seasonCalc('teamRates', {

@@ -8,26 +8,28 @@ so each number there traces back to the source's own counts. Data: MoneyPuck.com
 ## Where everything lives
 
 - **The dashboard**: https://claude.ai/artifact/4aLUep1TV94d9jt84sPyHs, made from the "Data" dashboard
-  type. Its page code (`index.html`, `calcs.js`, `shots.js`, `mix.js`, `dev.js`, `overview.js`, `danger.js`, `linegames.js`, `competition.js`, `skaters.js`, `goalies.js`, `sj.css`) and a note
+  type. Its page code (`index.html`, `teams.js`, `calcs.js`, `shots.js`, `mix.js`, `dev.js`, `overview.js`, `danger.js`, `linegames.js`, `competition.js`, `skaters.js`, `goalies.js`, `sj.css`) and a note
   for each data file (what it is, where it comes from, how often it changes) live in the artifact.
-- **A copy of the page code**: `page/`, the twelve files as the artifact serves them, so the page has a
+- **A copy of the page code**: `page/`, the thirteen files as the artifact serves them, so the page has a
   history to compare against and restore from. Refresh it whenever the page changes, and name the
   artifact's version of each file in the commit message.
 - **Test tools**: `tools/`, which render a copy of the page locally against the data files, so a
   change can be checked before it is published: every printed figure before and after, what each
   tab downloads, and the tooltips. `tools/README.md` says how to run them.
-- **The data files**: 42, uploaded to the artifact. Each one carries, in its own notes, the script
+- **The data files**: 73, uploaded to the artifact. Each one carries, in its own notes, the script
   that built it (or, for all but the `games` file of a `build_data.py` run, its name and sha256,
   with the code itself in that `games` file's notes), its inputs, its seasons and when it was built.
   - Rebuilt every morning by the daily refresh (21): `skaters`, `goalies`, `games`, `league`, `lines`,
     `leagueSkaters`, `skaterGames`, `goalieGames`, `nhlTeams`, `edge`, `shots`, `shotGrid`,
     `shotTeams`, `shotGames`, `shotSkaters`, `competition`, `lineGames`, `specialGames`, `devNow`,
     `standingsNow` and `schedule`, all from `build_data.py`.
+  - Rebuilt every morning too (31): `team<ABBR>`, one per other NHL team (`teamANA` to `teamWSH`),
+    for the team picker, from the same `build_data.py` run.
   - Built once (20): the first 18 of those again with `Archive` on the end, for 2021-22 through
     2025-26 (`build_data.py`), and `devHistory` and `devPlayers` (`build_dev.py`).
   - Refit by hand (1): `kValues` (`fit_k.py`).
 - **The daily refresh**: a scheduled task, "Sharks dashboard daily refresh", at 6:59 AM Eastern. It
-  runs `build_data.py` from the branch and commit its prompt names,
+  runs `build_data.py` from the commit its prompt names,
   uploads only the files whose bytes changed, points their notes at the new uploads and deletes the
   old ones. It touches nothing else. After changing `build_data.py`, point the task at the new
   commit, or it keeps running the old script.
@@ -124,6 +126,31 @@ Sharks' regular-season games with puck drop in UTC and the venue's time zone, fo
 The current-season build also writes `devNow`: this season's counts for every NHL skater, with a
 birth date from MoneyPuck's player list (the NHL's player record for anyone it lacks), for the
 Development tab.
+
+## The team picker's files
+
+The dashboard opens on the Sharks; its Team picker switches every view to another team for the
+current season. A one-season build with neither `--suffix` nor `--only` writes, after the Sharks'
+21 files, one `team<ABBR>.json` per other team (about 600 KB each). Each holds that team's
+`games`, `skaters`, `goalies`, `lines`, `skaterGames`, `goalieGames`, `edge`, `shots`, `shotGames`,
+`shotSkaters`, `specialGames` and `schedule` tables, built by the same code as the Sharks' files,
+under `tables` (`{"team": ..., "tables": {name: {columns, rows}}, "meta": [...]}`). The page reads
+the picked team's tables in place of the Sharks' and keeps the league-wide files (`league`,
+`leagueSkaters`, `nhlTeams`, `shotGrid`, `shotTeams`, `standingsNow`, `devNow`) as they are.
+
+To build them without a download per player, the current season's skater and goalie game logs come
+from MoneyPuck's season game-log zips (`seasonPlayersSummary/{skaters,goalies}/<season>.zip` on the
+peter-tanner.com mirror, about 10 MB together), which hold the same rows as the per-player files;
+past seasons still read the per-player files. Each team's game log is its own MoneyPuck career file.
+Special teams come from the same league-wide NHL per-game reports as the Sharks' `specialGames`,
+with each team's abbreviation taken from its opponent's row in the same game. EDGE skater detail is
+fetched once for every NHL skater (it already was, for the burst ranking) and reused for each team.
+
+Not in them: anything from the NHL's shift charts (`competition`, `lineGames`, and the on-ice
+columns of `shots`), which would mean every game's charts for every team. The page shows "Sharks
+only for now" in those places. Past seasons stay Sharks-only too: picking another team sets the
+season to the current one and turns the season picker off. A team whose schedule or special teams
+fail to download is skipped, so its previous file stays. `--sharks-only` skips the team files.
 
 ## fit_k.py: shrinkage constants (by hand)
 

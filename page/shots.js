@@ -126,7 +126,8 @@
   const credit = () => {
     const p = document.createElement('p');
     p.className = 'sj-credit';
-    p.textContent = CREDIT;
+    // Other teams' files carry no NHL shift data.
+    p.textContent = sjTeam.isHome() ? CREDIT : 'Data: MoneyPuck.com';
     return p;
   };
   const ftFromPointer = (ev, svg, x0 = 24) => {
@@ -216,7 +217,7 @@
     if (!m) return SJ.message(el, "Shot data didn't load.");
     const d = m[side];
     if (!(m.minutes > 0)) return SJ.message(el, `No ${STATE_NAME[m.state].toLowerCase()} time in these games.`);
-    const svg = rinkSvg(el, `${side === 'for' ? 'Sharks offence' : 'Sharks defence'}: ${unit(m.metric)} per 60 against the NHL average, ${STATE_NAME[m.state]}`);
+    const svg = rinkSvg(el, `${sjTeam.info().name} ${side === 'for' ? 'offence' : 'defence'}: ${unit(m.metric)} per 60 against the NHL average, ${STATE_NAME[m.state]}`);
     drawExcess(svg, d.geo, d.value, d.base, m.scale, side);
     drawRink(svg);
     el.replaceChildren(svg, credit());
@@ -230,7 +231,7 @@
       const dp = m.metric === 'att' ? 2 : 3;
       const [px, py] = d3.pointer(ev, el);
       tip.show([
-        `${side === 'for' ? 'Sharks shots' : 'Shots against the Sharks'} · ${ZONE_NAME[zoneAt(x, y)]}`,
+        `${side === 'for' ? `${sjTeam.info().name} shots` : `Shots against the ${sjTeam.info().name}`} · ${ZONE_NAME[zoneAt(x, y)]}`,
         `Here: ${v.toFixed(dp)} vs NHL ${b.toFixed(dp)} ${unit(m.metric)} per 60 per 100 sq ft (${pctVs(v, b)})`,
         `${STATE_NAME[m.state]}, ${m.span === 'last10' ? `last ${m.games} games` : `${m.games} games`}, ${Math.round(m.minutes)} min`,
         `Whole map: ${m.metric === 'att' ? d.n : d.total.toFixed(1)} ${unit(m.metric)}, ${((d.total / m.minutes) * 60).toFixed(m.metric === 'att' ? 1 : 2)} per 60 vs NHL ${d.lgRate.toFixed(m.metric === 'att' ? 1 : 2)}`,
@@ -257,8 +258,8 @@
     };
     const more = `more than the NHL (darkest: +${m.scale.toFixed(dp)} per 60 per 100 sq ft)`;
     el.replaceChildren(
-      item(side === 'for', side === 'for' ? `Sharks shoot ${more}` : `Sharks allow ${more}`),
-      item(side !== 'for', side === 'for' ? 'Sharks shoot less' : 'Sharks allow less'),
+      item(side === 'for', side === 'for' ? `${sjTeam.info().name} shoot ${more}` : `${sjTeam.info().name} allow ${more}`),
+      item(side !== 'for', side === 'for' ? `${sjTeam.info().name} shoot less` : `${sjTeam.info().name} allow less`),
       Object.assign(document.createElement('span'), { textContent: 'Dashed: slot and inner slot' }),
     );
   });
@@ -278,7 +279,7 @@
       for (const state of ['5v5', 'all', 'pp', 'pk']) {
         for (const side of ['for', 'against']) {
           const teams = rows.filter((r) => r.state === state && r.side === side);
-          const sj = teams.find((r) => r.group === 'SJS');
+          const sj = teams.find((r) => r.group === sjTeam.code());
           if (!sj) continue;
           for (const zone of ['Slot', 'Inner']) {
             const per60 = (r, f) => (r[f + zone] / r.minutes) * 60;
@@ -288,7 +289,7 @@
             const rank = (get) => 1 + teams.filter((r) => get(r) > get(sj) + 1e-9).length;
             out.push({
               rowId: `${state}|${side}|${zone.toLowerCase()}`, state, side, zone: zone.toLowerCase(),
-              label: `${zone === 'Slot' ? 'Slot' : 'Inner slot'}, ${side === 'for' ? 'Sharks shots' : 'shots against'}`,
+              label: `${zone === 'Slot' ? 'Slot' : 'Inner slot'}, ${side === 'for' ? `${sjTeam.info().name} shots` : 'shots against'}`,
               att60: r1(per60(sj, 'att')), att60Lg: r1(lg('att')), att60Rank: rank((r) => per60(r, 'att')),
               attShare: r1(share(sj, 'att')), attShareLg: r1(lgShare('att')), attShareRank: rank((r) => share(r, 'att')),
               xg60: r2(per60(sj, xg)), xg60Lg: r2(lg(xg)), xg60Rank: rank((r) => per60(r, xg)),
@@ -322,13 +323,13 @@
     const part = (field, text) => SJ.markSpan('slotTable', field, `rowId=${encodeURIComponent(r.rowId)}`, text);
     const ord = (n) => `${n}${['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th'}`;
     const last = r.att60Rank === r.teams;
-    const lead = shownSeason() === currentSeason()
+    const lead = shownSeason() === currentSeason() && sjTeam.isHome()
       ? 'Stathletes has the Sharks last in 5-on-5 inner-slot shots per 60 this season. With free data and this page\'s inner slot, they rank '
-      : 'With this page\'s inner slot, the Sharks rank ';
+      : `With this page's inner slot, the ${sjTeam.info().name} rank `;
     el.replaceChildren(
       lead, part('att60Rank', ord(r.att60Rank)), ' of ', part('teams', String(r.teams)), ' in 5-on-5 inner-slot unblocked attempts per 60 (',
       part('att60', SJ.fmt('att60', r.att60)), ' vs an NHL average of ', part('att60Lg', SJ.fmt('att60Lg', r.att60Lg)), ')',
-      shownSeason() === currentSeason()
+      shownSeason() === currentSeason() && sjTeam.isHome()
         ? (last ? ': the free data agrees.' : r.att60Rank >= r.teams - 3 ? ': near the bottom, though not last. Stathletes counts blocked shots too, uses its own zone and tracks every game itself, so a few places either way is within the difference in method.' : ': the free data does not agree. Stathletes counts blocked shots too and draws its own zone, so the two measure somewhat different things.')
         : '.',
     );

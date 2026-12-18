@@ -39,7 +39,7 @@
     const [ylo, yhi] = d3.extent([...rows.map((r) => r.gsaxTotal), ...ends0.flatMap((r) => [r.gsaxTotal - luck.get(r.playerId).gsaxLuck, r.gsaxTotal + luck.get(r.playerId).gsaxLuck])]);
     const y = d3.scaleLinear().domain([Math.min(-2, ylo), Math.max(2, yhi)]).nice().range([H - m.bottom, m.top]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
-      .attr('role', 'img').attr('aria-label', 'Running goals saved above expected for each Sharks goalie by team game');
+      .attr('role', 'img').attr('aria-label', `Running goals saved above expected for each ${sjTeam.info().name} goalie by team game`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(y.ticks(5)).join('line')
       .attr('x1', m.left).attr('x2', W - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
     svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5);

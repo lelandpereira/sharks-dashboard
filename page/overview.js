@@ -4,8 +4,6 @@
   const SJ = window.sj;
   const S = window.sjSeason;
   const { DASH, makeTip, message, markSpan } = SJ;
-  const TEAM = 'SJS';
-  const TEAM_NAME = 'San Jose Sharks';
   const LAST_N = 10;
   // Adjusted unless the Overview's own switch says Raw; the expected-goals columns that go with it.
   const ovAdj = () => dash.params().ovxg !== 'raw';
@@ -34,7 +32,7 @@
     fn: (teamsNow, teamsPast, gamesNow, gamesPast) => {
       const season = seasonOf(gamesNow);
       const teams = inSeason(season, teamsNow, teamsPast);
-      const sj = teams.find((t) => t.teamFullName === TEAM_NAME);
+      const sj = teams.find((t) => t.teamFullName === sjTeam.info().full);
       const games = inSeason(season, gamesNow, gamesPast).filter((g) => g.situation === 'all').sort(byDate);
       if (!sj && !games.length) return [];
       const row = { rowId: 'status', season, current: !!gamesNow[0] && season === String(gamesNow[0].season), gp: games.length, teams: teams.length };
@@ -73,7 +71,7 @@
       }
       const list = [...teams.entries()].filter(([, t]) => t.for && t.against && t.for.sog > 0 && t.against.sog > 0)
         .map(([team, t]) => ({ team, sh: t.for.goals / t.for.sog, sv: 1 - t.against.goals / t.against.sog, f: t.for, a: t.against }));
-      const me = list.find((t) => t.team === TEAM);
+      const me = list.find((t) => t.team === sjTeam.code());
       if (!me) return [];
       const p = list.reduce((s, t) => s + t.f.goals, 0) / list.reduce((s, t) => s + t.f.sog, 0);
       const sd = Math.sqrt((p * (1 - p)) / me.f.sog + (p * (1 - p)) / me.a.sog);
@@ -133,10 +131,10 @@
     const ev = at('5on5');
     const pp = at('5on4');
     const pk = at('4on5');
-    const sj = { ev: ev.get(TEAM), pp: pp.get(TEAM), pk: pk.get(TEAM) };
+    const sj = { ev: ev.get(sjTeam.code()), pp: pp.get(sjTeam.code()), pk: pk.get(sjTeam.code()) };
     if (!sj.ev || !sj.pp || !sj.pk) return [];
     if (sj.ev.games_played !== all.length) {
-      throw new Error(`Goal bridge: the league file covers ${sj.ev.games_played} Sharks games and the games file ${all.length}, so the parts and the total would not cover the same games.`);
+      throw new Error(`Goal bridge: the league file covers ${sj.ev.games_played} ${sjTeam.info().name} games and the games file ${all.length}, so the parts and the total would not cover the same games.`);
     }
     const partOf = {
       chances: (t) => t.ev[XF] - t.ev[XA],
@@ -171,7 +169,7 @@
     const perGame = (k, t) => partOf[k]({ ev: ev.get(t), pp: pp.get(t), pk: pk.get(t) }) / ev.get(t).games_played;
     const nhl = inSeason(season, teamsNow, teamsPast);
     const nhlGd = (t) => (t.goalsForPerGame - t.goalsAgainstPerGame) * t.gamesPlayed;
-    const nhlSj = nhl.find((t) => t.teamFullName === TEAM_NAME);
+    const nhlSj = nhl.find((t) => t.teamFullName === sjTeam.info().full);
     const gp = all.length;
     let run = 0;
     const xgMode = adj ? 'adjusted' : 'raw';
@@ -181,7 +179,7 @@
       if (k !== 'actual') run += v;
       row.end = round(k === 'actual' ? v : run, 1);
       if (partOf[k]) {
-        const mine = perGame(k, TEAM);
+        const mine = perGame(k, sjTeam.code());
         row.rank = rankOf(teamIds, (t) => perGame(k, t), mine);
         row.rankLabel = ordinal(row.rank);
         row.teams = teamIds.length;
@@ -221,7 +219,7 @@
         return { recent: rate(total(recent)), rest: rate(total(rest)), restGames: rest.length, move, verdict: move > 0 ? 'better by more than noise' : move < 0 ? 'worse by more than noise' : 'within noise' };
       };
       const ev = inSeason(season, gamesNow, gamesPast).filter((g) => g.situation === '5on5').sort(byDate);
-      const sjRates = rates.find((r) => r.team === TEAM);
+      const sjRates = rates.find((r) => r.team === sjTeam.code());
       if (sjRates) {
         for (const [k, label, what, field, col, lower] of [
           ['off', '5v5 offence', 'xGF/60', 'xgf60', XF, false],
@@ -256,7 +254,7 @@
           if (t.situation === '5on5') b.gp = t.games_played;
         }
         const teams = [...byTeam.entries()].filter(([, b]) => b.n === 3 && b.gp > 0).map(([team, b]) => ({ team, perGame: b.saved / b.gp, saved: b.saved }));
-        const me = teams.find((t) => t.team === TEAM);
+        const me = teams.find((t) => t.team === sjTeam.code());
         const row = { rowId: 'goal', label: 'Goaltending', what: 'GSAx, all situations', value: round(gsax, 1), dp: 1, signed: true, lowerBetter: false, version: 'unadjusted goalie xG', xgMode };
         row.gsaxLo = half == null ? null : round(gsax - half, 1);
         row.gsaxHi = half == null ? null : round(gsax + half, 1);
@@ -312,7 +310,7 @@
       }
       const t = st[0];
       const nhl = inSeason(season, teamsNow, teamsPast);
-      const me = nhl.find((r) => r.teamFullName === TEAM_NAME);
+      const me = nhl.find((r) => r.teamFullName === sjTeam.info().full);
       if (t && me) {
         const ppPctRank = rankOf(nhl, (r) => r.powerPlayPct, me.powerPlayPct);
         const pkPctRank = rankOf(nhl, (r) => r.penaltyKillPct, me.penaltyKillPct);
@@ -457,7 +455,6 @@
     const mins = (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
     return { time: d3.utcFormat('%-I:%M %p')(new Date(new Date(iso).getTime() + mins * 60000)), zone: 'local' };
   };
-  const SHARKS_TZ = 'America/Los_Angeles';
   dash.calc('ovNext', {
     title: 'Overview: playoff line and next game',
     description: "Two rows, this season only. line: the Sharks' points against the playoff line in their conference from today's NHL standings: when out, against the team in the last playoff spot (the second wild card); when in, against the first team out. marginAbs and marginSide say by how many points and which side; the NHL's own order (tie-breakers applied) decides the spots. Also the third-placed team in the Sharks' division, the other way in. next: the Sharks' next regular-season game that hasn't finished (puck drop less than 4 hours ago or later), from the NHL schedule: date, home or away, opponent, and puck drop in the venue's local time (time, zone), with the time in San Jose (sjTime) when the venue is elsewhere.",
@@ -467,7 +464,7 @@
       const season = gamesNow[0] ? String(gamesNow[0].season) : '';
       const seasonId = season ? `${season}${Number(season) + 1}` : '';
       const table = standings.filter((t) => String(t.seasonId) === seasonId);
-      const me = table.find((t) => t.team === TEAM);
+      const me = table.find((t) => t.team === sjTeam.code());
       if (me) {
         const conf = table.filter((t) => t.conference === me.conference);
         const isIn = (t) => t.wildcardSequence === 1 || t.wildcardSequence === 2 || (t.wildcardSequence === 0 && t.divisionSequence <= 3);
@@ -483,8 +480,8 @@
             lineSpot: inNow ? 'first team out' : 'last playoff spot (second wild card)',
             margin, marginAbs: Math.abs(margin), marginSide: margin > 0 ? 'above' : margin < 0 ? 'below' : 'level with',
             lineGamesInHand: me.gamesPlayed - line.gamesPlayed,
-            thirdTeam: third && third.team !== TEAM ? third.team : '', thirdPoints: third && third.team !== TEAM ? third.points : null,
-            thirdGamesPlayed: third && third.team !== TEAM ? third.gamesPlayed : null,
+            thirdTeam: third && third.team !== sjTeam.code() ? third.team : '', thirdPoints: third && third.team !== sjTeam.code() ? third.points : null,
+            thirdGamesPlayed: third && third.team !== sjTeam.code() ? third.gamesPlayed : null,
           });
         }
       }
@@ -493,7 +490,7 @@
         .sort((a, b) => a.startTimeUTC.localeCompare(b.startTimeUTC))[0];
       if (next) {
         const local = clock(next.startTimeUTC, next.venueTimezone, next.venueUTCOffset);
-        const sj = clock(next.startTimeUTC, SHARKS_TZ, '');
+        const sj = clock(next.startTimeUTC, sjTeam.info().zone, '');
         out.push({
           rowId: 'next', gameId: next.gameId, date: next.gameDate, dateLabel: d3.utcFormat('%a %b %-d')(new Date(`${next.gameDate}T12:00:00Z`)),
           startTimeUTC: next.startTimeUTC, venueTimezone: next.venueTimezone, venue: next.venue,
@@ -589,15 +586,15 @@
     };
     itemTips(el, items, (i) => {
       if (items[i].textContent.startsWith('Next')) {
-        return [`${next.dateLabel}: ${next.venueSide === 'vs' ? `${next.opponentName} at San Jose` : `at ${next.opponentName}`}${next.venue ? ` (${next.venue})` : ''}`,
-          `Puck drop ${next.time} ${next.zone}, local time${next.sjTime ? ` · ${next.sjTime} in San Jose` : ''}`,
+        return [`${next.dateLabel}: ${next.venueSide === 'vs' ? `${next.opponentName} at ${sjTeam.info().place}` : `at ${next.opponentName}`}${next.venue ? ` (${next.venue})` : ''}`,
+          `Puck drop ${next.time} ${next.zone}, local time${next.sjTime ? ` · ${next.sjTime} in ${sjTeam.info().place}` : ''}`,
           yours(next.startTimeUTC) ? `Your time: ${yours(next.startTimeUTC)}` : '',
           next.scheduleState && next.scheduleState !== 'OK' ? `Schedule: ${next.scheduleState}` : ''];
       }
       const gih = line.lineGamesInHand;
       return [`${line.conference} Conference, NHL standings of ${day(line.date)}`,
-        `Sharks: ${line.points} pts in ${line.gamesPlayed} GP${line.wildcardSequence ? `, ${ordinal(line.wildcardSequence)} in the wild-card race` : `, ${ordinal(line.divisionSequence)} in the ${line.division}`}`,
-        `${line.lineSpot[0].toUpperCase()}${line.lineSpot.slice(1)}: ${line.lineTeam} ${line.linePoints} pts in ${line.lineGamesPlayed} GP${gih > 0 ? ` (${gih} game${gih === 1 ? '' : 's'} in hand on the Sharks)` : gih < 0 ? ` (Sharks have ${-gih} in hand)` : ''}`,
+        `${sjTeam.info().name}: ${line.points} pts in ${line.gamesPlayed} GP${line.wildcardSequence ? `, ${ordinal(line.wildcardSequence)} in the wild-card race` : `, ${ordinal(line.divisionSequence)} in the ${line.division}`}`,
+        `${line.lineSpot[0].toUpperCase()}${line.lineSpot.slice(1)}: ${line.lineTeam} ${line.linePoints} pts in ${line.lineGamesPlayed} GP${gih > 0 ? ` (${gih} game${gih === 1 ? '' : 's'} in hand on the ${sjTeam.info().name})` : gih < 0 ? ` (${sjTeam.info().name} have ${-gih} in hand)` : ''}`,
         line.thirdTeam && !line.isIn ? `${line.division} 3rd, the other way in: ${line.thirdTeam} ${line.thirdPoints} pts in ${line.thirdGamesPlayed} GP` : ''];
     });
   });
@@ -680,7 +677,7 @@
       if (r.rowId === 'goal') {
         lines.push(`90% luck range ${signed(r.gsaxLo)} to ${signed(r.gsaxHi)}: ${r.verdict}`);
         lines.push("Value: MoneyPuck's goalie xG, unadjusted (the goalie file has no adjusted version)");
-        if (r.rank != null) lines.push(`Rank ${r.rankLabel} of ${r.teams} on ${r.xgMode === 'raw' ? 'raw' : 'adjusted'} xGA − goals against at 5 on 5, 5 on 4 and 4 on 5, per game: Sharks ${signed(r.rankPerGame, 2)}/game (${signed(r.rankValue)} total)`);
+        if (r.rank != null) lines.push(`Rank ${r.rankLabel} of ${r.teams} on ${r.xgMode === 'raw' ? 'raw' : 'adjusted'} xGA − goals against at 5 on 5, 5 on 4 and 4 on 5, per game: ${sjTeam.info().name} ${signed(r.rankPerGame, 2)}/game (${signed(r.rankValue)} total)`);
         if (r.recentMove != null) lines.push(`Last ${LAST_N}: ${signed(r.recent)} (${signed(r.recentPerGame, 2)}/game) vs ${signed(r.rest, 2)}/game over the other ${r.restGames}: ${r.recentVerdict}`);
       } else {
         lines.push(`Rank ${r.rankLabel} of ${r.teams}${r.lowerBetter ? ' (lower is better)' : ''} · NHL average ${fx(r.leagueAvg, 2)}`);
@@ -709,7 +706,7 @@
     const hi = Math.max(0, ...rows.map((r) => Math.max(r.start, r.end)));
     const x = d3.scaleLinear().domain([lo, hi]).nice().range([m.left + 38, W - m.right - 38]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
-      .attr('role', 'img').attr('aria-label', `Sharks goal differential by source, in goals: ${rows.map((r) => `${r.label} ${signed(r.goals)}`).join(', ')}`);
+      .attr('role', 'img').attr('aria-label', `${sjTeam.info().name} goal differential by source, in goals: ${rows.map((r) => `${r.label} ${signed(r.goals)}`).join(', ')}`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(x.ticks(narrow ? 4 : 6)).join('line')
       .attr('x1', (v) => x(v)).attr('x2', (v) => x(v)).attr('y1', m.top).attr('y2', H - m.bottom);
     svg.append('g').attr('class', 'sj-axis').attr('transform', `translate(0,${H - m.bottom})`)
@@ -780,7 +777,7 @@
     const vals = rows.flatMap((r) => [r.xgf60Roll, r.xga60Roll]).concat([lg.leagueXgf60, lg.leagueXga60]).filter((v) => v != null);
     const y = d3.scaleLinear().domain([Math.min(1.8, d3.min(vals)), Math.max(3.2, d3.max(vals))]).nice().range([H1 - m.bottom, m.top]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
-      .attr('role', 'img').attr('aria-label', `Sharks 10-game rolling 5-on-5 expected goals for and against per 60, ${lg.xgMode === 'raw' ? 'raw' : 'adjusted'}, with NHL averages and goal differential by game`);
+      .attr('role', 'img').attr('aria-label', `${sjTeam.info().name} 10-game rolling 5-on-5 expected goals for and against per 60, ${lg.xgMode === 'raw' ? 'raw' : 'adjusted'}, with NHL averages and goal differential by game`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(y.ticks(5)).join('line')
       .attr('x1', m.left).attr('x2', W - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
     const avgs = Math.abs((lg.leagueXgf60 ?? 0) - (lg.leagueXga60 ?? 0)) < 0.01 ? [lg.leagueXgf60] : [lg.leagueXgf60, lg.leagueXga60];
@@ -968,7 +965,7 @@
     el.classList.remove('dash-skeleton');
     const rows = rowsOf(d);
     if (!rows) return message(el, "Development data didn't load.");
-    if (!rows.length) return message(el, 'No Sharks 24 or under have played this season.');
+    if (!rows.length) return message(el, `No ${sjTeam.info().name} 24 or under have played this season.`);
     const src = 'ovYoung';
     const items = rows.map((r) => {
       const li = node('li', 'sj-ov-yrow');

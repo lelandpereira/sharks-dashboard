@@ -31,7 +31,7 @@ before it is published. `README.md` documents every script and data file: read i
   seasons (run once).
 - `build_dev.py`: the Development tab's history (run once).
 - `fit_k.py`: shrinkage constants (refit by hand).
-- `page/`: the twelve page files, exactly as the artifact serves them. Keep them in step with the
+- `page/`: the thirteen page files, exactly as the artifact serves them. Keep them in step with the
   live artifact.
 - `tools/`: local test tools (see `tools/README.md`). Set them up with `cd tools && npm ci`.
   Playwright and Chromium come preinstalled in cloud sessions; don't install them.
@@ -44,10 +44,11 @@ before it is published. `README.md` documents every script and data file: read i
   `edit_version`. Each page file is a database document `files/<name>` holding `{"text": "..."}`,
   written with the claude-artifacts `db_write_files` tool.
 - Other documents:
-  - `datasets/<id>`: one for each of the 42 data files; its `source.url` points at an uploaded file.
+  - `datasets/<id>`: one for each of the 73 data files (42 Sharks and league files, and 31
+    `team<ABBR>` files); its `source.url` points at an uploaded file.
   - `dash/meta` and `dash/params`.
   - Leave all of these alone when you change the page.
-- **Size limit:** 256 KiB per document after JSON escaping. `index.html` is already about 243 KiB
+- **Size limit:** 256 KiB per document after JSON escaping. `index.html` is already about 240 KiB
   escaped. Put new code in a new `.js` file loaded with `<script src>` after the others, as
   `skaters.js` and `goalies.js` are. Those later files share the helpers on `window.sj`.
 - Read the type's own reference (`describe_type`, and its `one-writer.md` and `features.md`)
@@ -70,8 +71,23 @@ before it is published. `README.md` documents every script and data file: read i
   - `data-lens` on a switch makes `tools/run.js` visit every one of its views.
 - **URL params.**
   - `season`.
+  - `team`: the picked team's abbreviation; empty for the Sharks, the default.
   - `xg`: Raw or Adjusted on every tab but the Overview. Raw by default.
   - `ovxg`: the Overview's own switch. Adjusted by default.
+- **Team picker (`teams.js`).** It loads before `calcs.js` and wraps `dash.calc`, `dash.data` and
+  `dash.draw`.
+  - With the Sharks picked, every calc keeps its own inputs, so the Sharks' downloads and numbers
+    are exactly what they were without the picker. Keep it that way: `tools/compare.sh` against
+    the previous page must still print "a number moved in 0".
+  - With another team picked, each calc that reads a Sharks file reads the same table from
+    `team<ABBR>` instead. Calcs ending in `Past` are left alone. The shift-chart calcs
+    (`competition`, `lineGames`) return no rows, and CSS hides the figures marked `data-shift`
+    except their heading and their "Sharks only for now" note.
+  - Page code asks `sjTeam.code()`, `sjTeam.isHome()` and `sjTeam.info()` (place, name, full,
+    possessive, time zone) rather than writing "SJS" or "Sharks". Static text that names the team
+    is a `<span data-draw="teamName" data-part="...">—</span>`. Don't use `data-field` for that:
+    the runtime reads `data-field` as a number tied to a data source.
+  - Calc titles and descriptions say "Sharks"; `teams.js` rewrites them for the picked team.
 - **Where each tab lives.**
   - `index.html` holds the shell, the Team, Skaters, Player and Lines lists, and shared helpers.
   - Overview: `overview.js`. Shots: `shots.js`, `mix.js`. Skaters zone time: `skaters.js`.
@@ -83,8 +99,8 @@ before it is published. `README.md` documents every script and data file: read i
 ## Changing the page
 
 1. **Edit** `page/`.
-2. **Check locally** with `tools/` (see `tools/README.md`). You need the 42 data files: download
-   them from the artifact, or build them.
+2. **Check locally** with `tools/` (see `tools/README.md`). You need the data files: download
+   them from the artifact, or build them (the team files only to check another team).
    - `run.js` visits every view.
    - `compare.sh` lists every figure before and after.
    - `inventory.py` proves no figure was lost in a reorganization.
@@ -113,7 +129,8 @@ before it is published. `README.md` documents every script and data file: read i
 
 - **What runs.** The scheduled task "Sharks dashboard daily refresh" runs at 6:59 AM Eastern. It
   runs `build_data.py` from the git commit named in its prompt, uploads only the files whose
-  bytes changed and points their datasets at the new uploads. It never touches the page.
+  bytes changed (the 31 team files included) and points their datasets at the new uploads. It
+  never touches the page. The build takes about seven minutes.
 - **Where it gets the script.** It runs in the `sharks-dashboard` cloud environment and clones
   this repo without a login. It fetches the pinned commit by its hash
   (`git fetch --depth 1 origin <sha>`) and runs only `build_data.py` from it.

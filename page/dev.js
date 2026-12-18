@@ -173,7 +173,7 @@
     }
     const rows = [];
     for (const r of now) {
-      if (String(r.season) !== cur || r.team !== 'SJS' || !r.birthDate || !(r.gp > 0)) continue;
+      if (String(r.season) !== cur || r.team !== sjTeam.code() || !r.birthDate || !(r.gp > 0)) continue;
       const age = ageOn(r.birthDate, cur);
       if (age > YOUNG_MAX) continue;
       const group = groupOf(r.position);
@@ -419,7 +419,7 @@
     const normsD = dash.data('devNorms');
     const compsD = dash.data('devComps');
     if (bandsD.status !== 'ok' || histD.status !== 'ok' || normsD.status !== 'ok' || !y) {
-      return SJ.message(el, [bandsD, histD, normsD].some((d) => d.status === 'loading') ? 'Loading…' : y ? "History didn't load." : 'No young Sharks this season.');
+      return SJ.message(el, [bandsD, histD, normsD].some((d) => d.status === 'loading') ? 'Loading…' : y ? "History didn't load." : `No young ${sjTeam.info().name} this season.`);
     }
     const m = metricOf();
     const bands = bandsD.data.filter((b) => b.metric === m.k && b.group === y.group && b.n >= BAND_MIN);
@@ -576,7 +576,7 @@
     const d = SJ.loaded(tbody, 'devPct');
     if (!d) return;
     const rows = d.status === 'ok' && Array.isArray(d.data) ? d.data : [];
-    SJ.fillRows(tbody, rows, 'rowId', d.status === 'ok' ? 'No young Sharks this season.' : "Percentiles didn't compute.", (td, f, r) => {
+    SJ.fillRows(tbody, rows, 'rowId', d.status === 'ok' ? `No young ${sjTeam.info().name} this season.` : "Percentiles didn't compute.", (td, f, r) => {
       if (PCT_COLS.includes(f) && r[f] != null) SJ.shade(td, (r[f] - 50) / 45);
       if (f === 'name') {
         td.replaceChildren();
@@ -639,7 +639,7 @@
     const yd = youngRows();
     const comps = dash.data('devComps');
     if (d.status !== 'ok' || !yd) return SJ.message(el, d.status === 'ok' ? 'Loading…' : "Percentiles didn't compute.");
-    if (!d.data.length) return SJ.message(el, 'No young Sharks this season.');
+    if (!d.data.length) return SJ.message(el, `No young ${sjTeam.info().name} this season.`);
     el.replaceChildren(...d.data.map((r) => {
       const y = yd.find((p) => p.rowId === r.rowId);
       const card = document.createElement('article');
@@ -710,7 +710,7 @@
       const cur = currentSeason(games);
       const out = [];
       for (const r of now) {
-        if (String(r.season) !== cur || r.team !== 'SJS' || !r.birthDate || !(r.gp > 0)) continue;
+        if (String(r.season) !== cur || r.team !== sjTeam.code() || !r.birthDate || !(r.gp > 0)) continue;
         const age = ageOn(r.birthDate, cur);
         if (age <= YOUNG_MAX) out.push({ playerId: r.playerId, age });
       }

@@ -46,7 +46,7 @@
       const out = [];
       for (const side of ['for', 'against']) {
         const teams = rows.filter((r) => r.side === side);
-        const sj = teams.find((r) => r.group === 'SJS');
+        const sj = teams.find((r) => r.group === sjTeam.code());
         if (!sj) continue;
         for (const [, c, name] of CLS) {
           const share = (r, f) => (r[f] > 0 ? (100 * r[f + c]) / r[f] : null);
@@ -64,7 +64,7 @@
           const finPct = r1(asPct(fin));
           out.push({
             rowId: `${side}|${c}`, side, cls: c, teams: teams.length,
-            label: `${name}, ${side === 'for' ? 'Sharks shots' : 'shots against'}`,
+            label: `${name}, ${side === 'for' ? `${sjTeam.info().name} shots` : 'shots against'}`,
             attShare: r1(share(sj, 'att')), attShareLg: r1((100 * sum('att' + c)) / sum('att')), attShareRank: rank((r) => share(r, 'att')),
             xgShare: r1(share(sj, xg)), xgShareLg: r1((100 * sum(xg + c)) / sum(xg)), xgShareRank: rank((r) => share(r, xg)),
             xg60: r2(per60(sj)), xg60Lg: r2((sum(xg + c) / sum('minutes')) * 60), xg60Rank: rank(per60),
@@ -104,7 +104,7 @@
     if (!fr || !fu || !ar || !au) { el.textContent = ''; return; }
     const part = (r, f) => SJ.markSpan('shotMix', f, `rowId=${encodeURIComponent(r.rowId)}`, SJ.fmt(f, r[f]));
     el.replaceChildren(
-      'At 5-on-5, rebounds make up ', part(fr, 'xgShare'), '% of the Sharks\' expected goals (NHL ', part(fr, 'xgShareLg'), '%) and rushes ',
+      'At 5-on-5, rebounds make up ', part(fr, 'xgShare'), `% of the ${sjTeam.info().possessive} expected goals (NHL `, part(fr, 'xgShareLg'), '%) and rushes ',
       part(fu, 'xgShare'), '% (NHL ', part(fu, 'xgShareLg'), '%). Against them, rebounds make up ', part(ar, 'xgShare'), '% and rushes ',
       part(au, 'xgShare'), '%.',
     );
@@ -161,7 +161,7 @@
     const yTicks = d3.range(0, yEnd + 0.1, yEnd > 30 ? 10 : 5);
     const y = d3.scaleLinear().domain([0, yEnd]).range([H - m.bottom, m.top]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H).attr('role', 'img')
-      .attr('aria-label', `${side === 'for' ? 'Sharks shots' : 'Shots against the Sharks'}: share of 5-on-5 expected goals from rebounds and rushes, 10-game rolling, with the NHL season average dashed`);
+      .attr('aria-label', `${side === 'for' ? `${sjTeam.info().name} shots` : `Shots against the ${sjTeam.info().name}`}: share of 5-on-5 expected goals from rebounds and rushes, 10-game rolling, with the NHL season average dashed`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(yTicks).join('line')
       .attr('x1', m.left).attr('x2', W - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
     svg.append('g').attr('class', 'sj-axis').attr('transform', `translate(0,${H - m.bottom})`)
@@ -201,7 +201,7 @@
         guide.attr('x1', x(r.n)).attr('x2', x(r.n)).attr('visibility', 'visible');
         tip.show([
           `Games ${r.n - 9}–${r.n} · through ${SJ.fmt('date', r.gameDate)} vs ${r.opponent}`,
-          `Rebounds ${fmtPct(r['reb' + suf])} · rushes ${fmtPct(r['rush' + suf])} of ${side === 'for' ? 'Sharks' : 'opponents\''} 5-on-5 xG`,
+          `Rebounds ${fmtPct(r['reb' + suf])} · rushes ${fmtPct(r['rush' + suf])} of ${side === 'for' ? sjTeam.info().possessive : 'opponents\''} 5-on-5 xG`,
           `xG in those 10 games: ${(side === 'for' ? r.xgFor10 : r.xgAgainst10).toFixed(1)}`,
           `NHL, same season: rebounds ${fmtPct(ref.reb)} · rushes ${fmtPct(ref.rush)}`,
         ], x(r.n), y(Math.max(r['reb' + suf], r['rush' + suf])));
@@ -219,7 +219,7 @@
     const side = el.dataset.side;
     const xg = xgKey();
     const five = teams.filter((r) => r.state === '5v5' && r.group.length === 3);
-    const sj = five.find((r) => r.group === 'SJS' && r.side === side);
+    const sj = five.find((r) => r.group === sjTeam.code() && r.side === side);
     const lg = five.filter((r) => r.side === 'for');
     if (!sj) return SJ.message(el, 'No 5-on-5 shots yet.');
     const shares = (get) => {
@@ -233,7 +233,7 @@
     const lgX = shares((t) => lg.reduce((a, r) => a + (r[xg + t] || 0), 0));
     const key = document.createElement('div');
     key.className = 'sj-legend';
-    for (const [cls, text] of [['sj-mix-me', side === 'for' ? 'Sharks shots' : 'Shots against the Sharks'], ['sj-mix-lg', 'NHL']]) {
+    for (const [cls, text] of [['sj-mix-me', side === 'for' ? `${sjTeam.info().name} shots` : `Shots against the ${sjTeam.info().name}`], ['sj-mix-lg', 'NHL']]) {
       const s = document.createElement('span');
       const i = document.createElement('i');
       i.className = `sj-sw ${cls}`;
@@ -270,7 +270,7 @@
         const [px, py] = d3.pointer(ev, el);
         tip.show([
           name,
-          `${side === 'for' ? 'Sharks' : 'Against'}: ${meA[i].toFixed(1)}% of attempts (${sj['att' + t] || 0}), ${meX[i].toFixed(1)}% of xG`,
+          `${side === 'for' ? sjTeam.info().name : 'Against'}: ${meA[i].toFixed(1)}% of attempts (${sj['att' + t] || 0}), ${meX[i].toFixed(1)}% of xG`,
           `NHL: ${lgA[i].toFixed(1)}% of attempts, ${lgX[i].toFixed(1)}% of xG`,
           ...(t === 'Wrist' || t === 'Snap'
             ? [`Wrist and snap together: ${(meA[0] + meA[1]).toFixed(1)}% (NHL ${(lgA[0] + lgA[1]).toFixed(1)}%), since the San Jose scorer logs few snaps`]

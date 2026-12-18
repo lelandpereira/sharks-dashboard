@@ -91,7 +91,7 @@
     const my = d3.median(pts, (p) => p.ozTime);
     const trend = zoneTrend(pts);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H).attr('role', 'img')
-      .attr('aria-label', `Sharks skaters by share of faceoff starts in the offensive zone and 5v5 offensive-zone time${trend ? ', with a trend line' : ''}`);
+      .attr('aria-label', `${sjTeam.info().name} skaters by share of faceoff starts in the offensive zone and 5v5 offensive-zone time${trend ? ', with a trend line' : ''}`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(x.ticks(5)).join('line')
       .attr('x1', (v) => x(v)).attr('x2', (v) => x(v)).attr('y1', m.top).attr('y2', H - m.bottom);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data(y.ticks(5)).join('line')
@@ -217,7 +217,7 @@
     });
     const listEl = node('div', 'sj-bars sj-zonebars');
     listEl.setAttribute('role', 'list');
-    listEl.setAttribute('aria-label', 'Sharks skaters ranked by 5v5 offensive-zone time');
+    listEl.setAttribute('aria-label', `${sjTeam.info().name} skaters ranked by 5v5 offensive-zone time`);
     listEl.append(...items);
     el.replaceChildren(axis, listEl);
     rowTips(el, items, (i) => zoneTip(list[i], keep.get(list[i].playerId).toi5));

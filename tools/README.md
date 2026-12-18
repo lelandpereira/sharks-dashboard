@@ -11,9 +11,10 @@ cd tools && npm ci
 
 Each tool takes:
 
-- `PAGE_DIR`: a folder holding the page's twelve files, such as `../page`, or a copy with your change.
-- `DATA_DIR`: a folder holding one `<id>.json` per data file, all 42 of them, named as the artifact
-  names them (`skaters.json`, `skatersArchive.json`, `kValues.json`, …). `build_data.py` and
+- `PAGE_DIR`: a folder holding the page's thirteen files, such as `../page`, or a copy with your change.
+- `DATA_DIR`: a folder holding one `<id>.json` per data file, the 42 Sharks and league files at least,
+  named as the artifact names them (`skaters.json`, `skatersArchive.json`, `kValues.json`, …). To
+  check another team, add its `team<ABBR>.json` and pass `--params '{"team":"TOR"}'`. `build_data.py` and
   `build_dev.py` write files named this way; `fit_k.py` takes the name to write, so give it
   `kValues.json`. You can also download the uploaded files from the artifact.
 
