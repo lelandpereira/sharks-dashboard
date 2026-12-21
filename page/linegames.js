@@ -84,6 +84,9 @@
     return d.status === 'ok' && Array.isArray(d.data) ? d.data : null;
   };
   const gamesOf = (u) => (gameRows() || []).filter((r) => r.lineId === u.lineId);
+  // The unit's games inside the page's game range (range.js); all of them for the whole season.
+  const rangeOf = () => window.sjRange?.custom() ?? null;
+  const inRange = (list) => { const s = rangeOf(); return s ? list.filter((r) => r.lgN >= s.from && r.lgN <= s.to) : list; };
   const where = (r) => `rowId=${encodeURIComponent(r.rowId)}`;
   const totals = (list) => {
     const f = list.reduce((t, r) => t + r.lgXgF, 0);
@@ -93,20 +96,22 @@
 
   S.draw('lgCount', (el) => {
     const u = unit();
-    const list = u ? gamesOf(u) : [];
-    el.textContent = list.length ? `· ${list.length} game${list.length === 1 ? '' : 's'} together` : '';
+    const list = u ? inRange(gamesOf(u)) : [];
+    el.textContent = list.length ? `· ${list.length} game${list.length === 1 ? '' : 's'} together${rangeOf() ? ' in the games picked' : ''}` : '';
   });
   S.draw('lgSummary', (el) => {
     const u = unit();
-    const list = u ? gamesOf(u) : [];
-    if (!list.length) { el.textContent = ''; return; }
+    const s = rangeOf();
+    const list = u ? inRange(gamesOf(u)) : [];
+    if (!list.length) { el.textContent = u && s && gamesOf(u).length ? `No games with ${MIN_GAME}+ minutes together in games ${s.from}–${s.to}.` : ''; return; }
     const n = list.length;
     const all = totals(list);
     const last = list[n - 1];
     const strong = (v) => Object.assign(document.createElement('strong'), { textContent: v == null ? DASH : v.toFixed(1) });
-    const parts = [`Over its ${n} game${n === 1 ? '' : 's'} together (${Math.round(all.min)} minutes), xGF% `, strong(all.xgf), '.'];
+    const parts = [`Over its ${n} game${n === 1 ? '' : 's'} together${s ? ` in games ${s.from}–${s.to}` : ''} (${Math.round(all.min)} minutes${s ? ` in games with ${MIN_GAME}+ minutes together` : ''}), xGF% `, strong(all.xgf), '.'];
     if (n > SPAN) parts.push(` Its last ${SPAN} games together, through game ${last.lgN}: `, strong(last.xgfRoll), '.');
-    const k = last.lgShortN;
+    // The games left out are counted over the season, so only for the whole season.
+    const k = s ? 0 : last.lgShortN;
     if (k) parts.push(` Left out: ${k} game${k === 1 ? '' : 's'} with under ${MIN_GAME} minutes together (${last.lgShortMin.toFixed(1)} minutes in all).`);
     el.replaceChildren(...parts);
   });
@@ -135,6 +140,14 @@
       .attr('aria-label', `${SJ.unitName(u)}: 5-on-5 expected-goal share in each of its ${rows.length} games together, sized by minutes together, with its ${SPAN}-game rolling share`);
     svg.append('g').attr('class', 'sj-grid').selectAll('line').data([0, 25, 75, 100]).join('line')
       .attr('x1', m.left).attr('x2', W - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
+    // The page's game range, shaded, with the games outside it faded.
+    const span = rangeOf();
+    if (span) {
+      const half = (x(2) - x(1)) / 2;
+      svg.append('rect').attr('class', 'sj-lg-range').attr('x', x(span.from) - half).attr('y', m.top)
+        .attr('width', Math.max(2, x(span.to) - x(span.from) + 2 * half)).attr('height', H - m.top - m.bottom);
+    }
+    const out = (g) => span && (g.lgN < span.from || g.lgN > span.to);
     svg.append('line').attr('class', 'sj-ref').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(50)).attr('y2', y(50));
     const nt = Math.min(N, narrow ? 5 : 10);
     svg.append('g').attr('class', 'sj-axis').attr('transform', `translate(0,${H - m.bottom})`)
@@ -145,7 +158,7 @@
     const shown = rows.filter((g) => g.xgf != null);
     // Bigger dots first, so a small one is never hidden under a big one.
     svg.append('g').selectAll('circle').data([...shown].sort((a, b) => b.lgMin - a.lgMin)).join('circle')
-      .attr('class', 'sj-lg-dot')
+      .attr('class', (g) => (out(g) ? 'sj-lg-dot sj-lg-out' : 'sj-lg-dot'))
       .attr('cx', (g) => x(g.lgN)).attr('cy', (g) => y(g.xgf)).attr('r', rad);
     // Solid between games close together; dashed across a long stretch apart, so it never reads as a trend
     // through games the unit didn't play together.
@@ -205,7 +218,7 @@
     const d = SJ.loaded(tbody, 'unitGames');
     if (!d) return;
     const u = unit();
-    const rows = u ? gamesOf(u) : [];
+    const rows = u ? inRange(gamesOf(u)) : [];
     SJ.fillRows(tbody, rows, 'rowId', gameRows() ? (u ? `${SJ.unitName(u)} never had ${MIN_GAME} or more minutes together at 5-on-5 in a game.` : 'Pick a line or pairing above.') : "The line games didn't load.",
       (td, f, r) => {
         if (f === 'xgf' || f === 'xgfRoll' || f === 'lgMin') td.replaceChildren(markSpan('unitGames', f, where(r), td.textContent));

@@ -31,7 +31,7 @@ before it is published. `README.md` documents every script and data file: read i
   seasons (run once).
 - `build_dev.py`: the Development tab's history (run once).
 - `fit_k.py`: shrinkage constants (refit by hand).
-- `page/`: the thirteen page files, exactly as the artifact serves them. Keep them in step with the
+- `page/`: the fourteen page files, exactly as the artifact serves them. Keep them in step with the
   live artifact.
 - `tools/`: local test tools (see `tools/README.md`). Set them up with `cd tools && npm ci`.
   Playwright and Chromium come preinstalled in cloud sessions; don't install them.
@@ -50,7 +50,7 @@ before it is published. `README.md` documents every script and data file: read i
   - Leave all of these alone when you change the page.
 - **Size limit:** 256 KiB per document after JSON escaping. `index.html` is already about 240 KiB
   escaped. Put new code in a new `.js` file loaded with `<script src>` after the others, as
-  `skaters.js` and `goalies.js` are. Those later files share the helpers on `window.sj`.
+  `skaters.js`, `goalies.js` and `range.js` are. Those later files share the helpers on `window.sj`.
 - Read the type's own reference (`describe_type`, and its `one-writer.md` and `features.md`)
   before any structural change.
 
@@ -88,11 +88,25 @@ before it is published. `README.md` documents every script and data file: read i
     is a `<span data-draw="teamName" data-part="...">—</span>`. Don't use `data-field` for that:
     the runtime reads `data-field` as a number tied to a data source.
   - Calc titles and descriptions say "Sharks"; `teams.js` rewrites them for the picked team.
+- **Game range (`range.js`).** One two-handle slider, with Season and Last 10 presets, on the
+  Skaters, Goalies and Lines tabs.
+  - The range is page state, not a URL param: a param would re-run every calc that reads
+    `dash.params()` on each step of a drag. It resets on reload and on a season or team change.
+  - Season and Last 10 show the calcs' own rows (`players` season and last10 rows, `goalieStats`,
+    `goalieTrend`, `units`), so those numbers and their data marks are unchanged. Any other range is
+    added up in the page from the per-game files with the calcs' own code (`window.sjCalc.playersOf`
+    and `pdoWatchOf` take the range). Those rows have `range: true` and no row in a calc, so their
+    numbers are left unmarked (`markOf` in `index.html`; tables key them so no calc row matches).
+  - Season totals only: NHL EDGE zone time and skating, discipline, competition, chances by danger,
+    and goalies' 5v5 SV% and HD GSAx. Each such view has a `[data-ranged]` note.
+  - Lines over a range come from `lineGames` (both teams' shift charts), so the Sharks only; for
+    other teams the Lines slider is `data-shift`.
+  - `rangeSlider` and `rangeWords` are the drawings; `sjRange.*` gives drawings their rows.
 - **Where each tab lives.**
   - `index.html` holds the shell, the Team, Skaters, Player and Lines lists, and shared helpers.
   - Overview: `overview.js`. Shots: `shots.js`, `mix.js`. Skaters zone time: `skaters.js`.
   - Development: `dev.js`. Lines detail: `danger.js`, `linegames.js`, `competition.js`.
-  - Goalies: `goalies.js`. Calcs: `calcs.js`. Styles: `sj.css`.
+  - Goalies: `goalies.js`. Game range: `range.js`. Calcs: `calcs.js`. Styles: `sj.css`.
 - **Tab height.** `.sj-tabpanel:not([hidden])` has `min-height: 100vh`. A screenshot tool that
   grows the viewport must measure the last block's bottom, not the panel's.
 
