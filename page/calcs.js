@@ -98,6 +98,18 @@
     },
   });
 
+  seasonCalc('gameList', {
+    title: 'Team games in order',
+    description: "The season's games in the order played, numbered from 1, with the date, opponent and final score (MoneyPuck's all-situations row; shootout goals left out). The game-range slider on the Skaters, Goalies and Lines tabs counts games by this number.",
+    inputs: ['games', 'gamesArchive'],
+    fn: (gamesNow, gamesPast) => {
+      const season = String(dash.params().season || '') || (gamesNow[0] ? gamesNow[0].season : '');
+      return gamesNow.concat(gamesPast).filter((g) => g.season === season && g.situation === 'all')
+        .sort((a, b) => a.gameDate.localeCompare(b.gameDate))
+        .map((g, i) => ({ n: i + 1, gameId: g.gameId, date: g.gameDate, opponent: g.opponent, homeAway: g.homeAway, goalsFor: g.goalsFor, goalsAgainst: g.goalsAgainst }));
+    },
+  });
+
   const priorsOf = (adj, picked, skatersNow, skatersPast, leagueNow, leaguePast, gamesNow) => {
     const season = String(picked || '') || (gamesNow[0] ? gamesNow[0].season : '');
     const keep = (now, past) => now.concat(past).filter((r) => r.season === season);
@@ -148,7 +160,10 @@
     fn: (skatersNow, skatersPast, leagueNow, leaguePast, gamesNow) => priorsOf(dash.params().xg === 'adj', dash.params().season, skatersNow, skatersPast, leagueNow, leaguePast, gamesNow),
   });
 
-  const playersOf = (adj, picked, skatersNow, skatersPast, skaterGamesNow, skaterGamesPast, gamesNow, gamesPast, edgeNow, edgePast, kValues, priors) => {
+  // spans: the stretches of team games to total besides the season, each { window, from, to } in team game numbers
+  // (1 = the season's first game, both ends included). The calc's is the last 10 games; the page's game range
+  // (range.js) asks for its own with the same code.
+  const playersOf = (adj, picked, skatersNow, skatersPast, skaterGamesNow, skaterGamesPast, gamesNow, gamesPast, edgeNow, edgePast, kValues, priors, spans) => {
     const season = String(picked || '') || (gamesNow[0] ? gamesNow[0].season : '');
     const keep = (now, past) => now.concat(past).filter((r) => r.season === season);
     const skaters = keep(skatersNow, skatersPast);
@@ -166,7 +181,6 @@
     };
     const evGames = games.filter((g) => g.situation === '5on5').sort((a, b) => a.gameDate.localeCompare(b.gameDate));
     const seasonRatio = ratioOf(evGames);
-    const recentRatio = ratioOf(evGames.slice(-lastN));
     // all = all-situation totals, ev = 5-on-5 totals, gp = games in the window
     const metrics = (playerId, window, info, all, ev, gp, ratio) => {
       const secPerGame = Math.round(all.icetime / gp);
@@ -257,22 +271,25 @@
       if (!s.all || !s['5on5'] || !s.all.games_played) continue;
       out.push(withZone(metrics(playerId, 'season', s.all, s.all, s['5on5'], s.all.games_played, seasonRatio)));
     }
-    // The team's last 10 games, and each skater's totals in the ones they played.
-    const recent = new Set(games.filter((g) => g.situation === 'all')
-      .sort((a, b) => a.gameDate.localeCompare(b.gameDate)).slice(-lastN).map((g) => g.gameId));
-    const sums = new Map();
-    for (const row of skaterGames) {
-      if (!recent.has(row.gameId)) continue;
-      if (!sums.has(row.playerId)) sums.set(row.playerId, { all: {}, '5on5': {}, games: new Set() });
-      const acc = sums.get(row.playerId);
-      const bucket = acc[row.situation];
-      for (const [k, v] of Object.entries(row)) if (typeof v === 'number') bucket[k] = (bucket[k] || 0) + v;
-      if (row.situation === 'all') acc.games.add(row.gameId);
-    }
-    for (const [playerId, acc] of sums) {
-      const info = totals.get(playerId)?.all;
-      if (!info || !acc.games.size || !(acc['5on5'].icetime > 0)) continue;
-      out.push(metrics(playerId, 'last10', info, acc.all, acc['5on5'], acc.games.size, recentRatio));
+    // Each stretch of team games (the last 10 unless the page asks for others), and each skater's totals in the ones they played.
+    const order = games.filter((g) => g.situation === 'all').sort((a, b) => a.gameDate.localeCompare(b.gameDate)).map((g) => g.gameId);
+    for (const span of spans || [{ window: 'last10', from: Math.max(1, order.length - lastN + 1), to: order.length }]) {
+      const ids = new Set(order.slice(span.from - 1, span.to));
+      const ratio = ratioOf(evGames.filter((g) => ids.has(g.gameId)));
+      const sums = new Map();
+      for (const row of skaterGames) {
+        if (!ids.has(row.gameId)) continue;
+        if (!sums.has(row.playerId)) sums.set(row.playerId, { all: {}, '5on5': {}, games: new Set() });
+        const acc = sums.get(row.playerId);
+        const bucket = acc[row.situation];
+        for (const [k, v] of Object.entries(row)) if (typeof v === 'number') bucket[k] = (bucket[k] || 0) + v;
+        if (row.situation === 'all') acc.games.add(row.gameId);
+      }
+      for (const [playerId, acc] of sums) {
+        const info = totals.get(playerId)?.all;
+        if (!info || !acc.games.size || !(acc['5on5'].icetime > 0)) continue;
+        out.push(metrics(playerId, span.window, info, acc.all, acc['5on5'], acc.games.size, ratio));
+      }
     }
 
     // Shrinkage: shrunk = (n * observed + k * prior) / (n + k), with n the 5-on-5 minutes in the window,
@@ -302,11 +319,11 @@
       r.thin = kx ? r.toi5 < kx.k : false;
     }
 
-    // Last 10 against the rest of the season: a change counts only when it is bigger than 90% of what
+    // Each stretch (last 10) against the rest of the season: a change counts only when it is bigger than 90% of what
     // game-to-game noise alone would give. Noise per minute (per game for Game Score) is sigma2 from kValues.
     const CHANGE = ['gsgp', 'p60', 'isc60', 'cf', 'ff', 'scf', 'xgf', 'gf', 'relxgf'];
     const seasonOf = new Map(out.filter((r) => r.window === 'season').map((r) => [r.playerId, r]));
-    for (const r of out.filter((x) => x.window === 'last10')) {
+    for (const r of out.filter((x) => x.window !== 'season')) {
       const s = seasonOf.get(r.playerId);
       for (const m of CHANGE) {
         const k = kOf(m, r.group);
@@ -1118,7 +1135,8 @@
     },
   });
 
-  const pdoWatchOf = (picked, players, leagueNow, leaguePast, gamesNow) => {
+  // win: the rows of players to read: the season's, or the page's game range (range.js).
+  const pdoWatchOf = (picked, players, leagueNow, leaguePast, gamesNow, win = 'season') => {
     const season = String(picked || '') || (gamesNow[0] ? gamesNow[0].season : '');
     const league = leagueNow.concat(leaguePast).filter((r) => r.season === season);
     const goals = league.reduce((t, r) => t + r.OnIce_F_goals, 0);
@@ -1126,7 +1144,7 @@
     if (!shots) return [];
     const p = goals / shots; // league 5-on-5 shooting %; league save % is 1 - p, so league PDO is 1.000
     const round = (x, dp) => Math.round(x * 10 ** dp) / 10 ** dp;
-    return players.filter((r) => r.window === 'season' && r.sogFor > 0 && r.sogAgainst > 0).map((r) => {
+    return players.filter((r) => r.window === win && r.sogFor > 0 && r.sogAgainst > 0).map((r) => {
       const sd = Math.sqrt((p * (1 - p)) / r.sogFor + (p * (1 - p)) / r.sogAgainst);
       const lo = 1 - 1.645 * sd;
       const hi = 1 + 1.645 * sd;
@@ -1235,5 +1253,5 @@
     inputs: ['ovPlayers', 'leagueSkaters', 'leagueSkatersArchive', 'games'],
     fn: (players, leagueNow, leaguePast, gamesNow) => pdoWatchOf(dash.params().season, players, leagueNow, leaguePast, gamesNow),
   });
-  // The seeded game bootstrap, for the Overview's own calcs (overview.js).
-  window.sjCalc = { bootstrap };
+  // The seeded game bootstrap, for the Overview's own calcs (overview.js), and the skater and PDO code, for the game range (range.js).
+  window.sjCalc = { bootstrap, playersOf, pdoWatchOf };

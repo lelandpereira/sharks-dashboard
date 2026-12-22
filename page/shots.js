@@ -572,10 +572,20 @@
   });
 
   // ----- Goalies tab: the shots each goalie faced -----
+  // The shots in the Goalies tab's game range (range.js), kept while the season's shots and the range stay the same.
+  let inRange = { all: null, key: '', rows: null };
+  const rangeShots = (all) => {
+    const ids = window.sjRange?.gameIds();
+    if (!ids || !Array.isArray(all)) return all;
+    const key = [...ids].join(',');
+    if (inRange.all !== all || inRange.key !== key) inRange = { all, key, rows: all.filter((s) => ids.has(String(s.gameId))) };
+    return inRange.rows;
+  };
   const goalieList = () => {
     const season = shownSeason();
-    const shots = seasonRowsOf('shots', season);
-    if (shots === 'loading') return 'loading';
+    const seasonShots = seasonRowsOf('shots', season);
+    if (seasonShots === 'loading') return 'loading';
+    const shots = rangeShots(seasonShots);
     const gs = sjSeason.data('goalieStats');
     if (!shots || gs.status !== 'ok' || !Array.isArray(gs.data)) return null;
     const faced = new Map();
@@ -600,7 +610,7 @@
     el.classList.remove('dash-skeleton');
     if (!l) return SJ.message(el, "Shot data didn't load.");
     const g = l.goalies.find((x) => x.playerId === chosenGoalie) ?? l.goalies[0];
-    if (!g) return SJ.message(el, 'No shots faced yet.');
+    if (!g) return SJ.message(el, window.sjRange?.custom() ? 'No shots faced in these games.' : 'No shots faced yet.');
     const rows = l.shots.filter((s) => s.goalie === g.playerId);
     const goals = rows.filter((s) => s.event === 'GOAL').length;
     const xg = rows.reduce((t, s) => t + s.xg, 0);

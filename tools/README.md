@@ -11,7 +11,7 @@ cd tools && npm ci
 
 Each tool takes:
 
-- `PAGE_DIR`: a folder holding the page's thirteen files, such as `../page`, or a copy with your change.
+- `PAGE_DIR`: a folder holding the page's fourteen files, such as `../page`, or a copy with your change.
 - `DATA_DIR`: a folder holding one `<id>.json` per data file, the 42 Sharks and league files at least,
   named as the artifact names them (`skaters.json`, `skatersArchive.json`, `kValues.json`, …). To
   check another team, add its `team<ABBR>.json` and pass `--params '{"team":"TOR"}'`. `build_data.py` and
@@ -36,6 +36,15 @@ Each tool takes:
 
   ```bash
   python3 -I figdiff.py before.json after.json
+  ```
+
+- `range_check.js`: drive the game-range slider on the Skaters, Goalies and Lines tabs and check it:
+  Season and Last 10 give the calcs' own rows, a range dragged to the last 10 games matches the
+  Last 10 preset field for field, a custom range's games played, goals, points, GSAx and line minutes
+  equal sums of the game files, range numbers carry no data marks, and a drag step stays under 100 ms.
+
+  ```bash
+  node range_check.js ../page DATA_DIR '{"team":"TOR"}'
   ```
 
 - `compare.sh`: both of the above for every view: each season in Raw and in Adjusted, Last 10 on

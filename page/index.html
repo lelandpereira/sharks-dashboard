@@ -334,9 +334,12 @@
       <p class="sj-note">On-ice shares count everything that happens while a player is on the ice. Because the whole team sits below 50%, relative xGF% shows who lifts the team when they're out there.</p>
     </div>
     <div class="sj-controls" id="player-controls">
-      <div class="sj-seg" role="group" aria-label="Time span" data-group="window">
-        <button type="button" data-value="season" aria-pressed="true">Season</button>
-        <button type="button" data-value="last10" aria-pressed="false">Last 10 games</button>
+      <div class="sj-range" role="group" aria-label="Games added up">
+        <div class="sj-seg" role="group" aria-label="Game range presets" data-group="gamerange">
+          <button type="button" data-value="season" aria-pressed="true">Season</button>
+          <button type="button" data-value="last10" aria-pressed="false">Last 10 games</button>
+        </div>
+        <div class="sj-range-box dash-skeleton" data-draw="rangeSlider" data-source="gameList"></div>
       </div>
       <div class="sj-seg" role="group" aria-label="Position" data-group="pos">
         <button type="button" data-value="all" aria-pressed="true">All skaters</button>
@@ -350,7 +353,7 @@
       </div>
       <p class="sj-count">Showing <span data-draw="shownCount">—</span> of <span data-draw="totalCount">—</span> skaters</p>
     </div>
-    <p class="sj-note" data-window-only="last10" hidden>Each skater's numbers from the team's last 10 games. GP is how many of those the skater played. Ten games is a small sample, so GF% and PDO swing the most.</p>
+    <p class="sj-note" data-ranged hidden>Each skater's numbers from <span data-draw="rangeWords" data-source="gameList">—</span>. GP is how many of those games the skater played. A short stretch is a small sample, so GF% and PDO swing the most. Zone time, skating, discipline and who each skater plays against stay season totals.</p>
 
     <div class="sj-players">
       <figure class="sj-figure" id="player-map">
@@ -477,7 +480,7 @@
 
     <figure class="sj-figure" id="pdo-watch" data-skset-only="pdo" hidden>
       <h3>PDO regression watch</h3>
-      <p class="sj-note">PDO is on-ice shooting % plus save % at 5-on-5, season to date.</p>
+      <p class="sj-note">PDO is on-ice shooting % plus save % at 5-on-5, <span data-draw="rangeWords" data-source="gameList" data-pre="over ">—</span>.</p>
       <details class="sj-how"><summary>How to read this</summary><p>The gray band is where 90% of average players would land on the same number of shots from luck alone. A dot outside it is running hot or cold, and history says it drifts back toward 1.000. Uses the position and minimum-minutes filters above.</p></details>
       <div class="sj-legend">
         <span><i class="sj-sw sj-sw-luck"></i>90% luck range on these shots</span>
@@ -498,6 +501,7 @@
       </div>
       <p class="sj-note" data-zoneview-only="rank">Every skater ranked by the share of their even-strength ice time with the puck in the offensive zone, from NHL EDGE puck tracking.</p>
       <p class="sj-note" data-zoneview-only="starts" hidden>The same offensive-zone time, against where the skater's shifts start: the share of their faceoff shift starts that come in the offensive zone.</p>
+      <p class="sj-note" data-ranged hidden>Season to date: NHL EDGE publishes zone time for the whole season only, so the game range doesn't change this view.</p>
       <details class="sj-how"><summary>How to read this</summary>
         <p data-zoneview-only="rank">The gray tick is the NHL average for the skater's position (<span data-draw="ozAvg" data-group="F">—</span>% for forwards, <span data-draw="ozAvg" data-group="D">—</span>% for defencemen); the line runs from it to the skater. The gray figure is EDGE's percentile at the skater's position. Select a name to open that skater's page.</p>
         <p data-zoneview-only="starts" hidden>Far right is a sheltered, offence-first role; far left means many defensive-zone draws. Up and left is the impressive corner: the skater tilts the ice without the help of easy starts. Dashed lines are the medians of the skaters shown. The solid line is the trend across them, fit with more weight on skaters with more 5v5 ice time: a skater above it gets more offensive-zone time than their starts alone would predict.</p>
@@ -535,6 +539,7 @@
       </div>
       <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
       <p class="sj-note">5-on-5 time against opponents' top, middle and depth lines, and on-ice xGF% against each, for skaters with 100+ minutes.</p>
+      <p class="sj-note" data-ranged hidden>Season to date: the game range doesn't change this view.</p>
       <details class="sj-how"><summary>How to read this</summary>
         <p>Every opponent's forwards are ranked by their 5-on-5 minutes a game: the three most-used make its top line, the next three its middle line, the rest its depth. Play counts as against a top line when at least two of the opposing forwards on the ice are top-line forwards (depth likewise; middle otherwise). It comes from both teams' NHL shift charts. It describes who they faced; it doesn't adjust anyone's numbers for it. Expected goals follow the Adjusted/Raw switch (Adjusted here means flurry-discounted).</p>
         <p>A dark segment that ends past the dashed line means more time against top lines than the Sharks get as a team. xGF% is teal above 50% and red below; faded cells have fewer than 20 minutes behind them. Hover or tap a row for minutes, and for how much the opposing forwards play.</p>
@@ -577,6 +582,7 @@
     <figure class="sj-figure" id="tracking-table" data-skset-only="skating" hidden>
       <h3>Skating and tracking (NHL EDGE)</h3>
       <p class="sj-note">From NHL EDGE, the league's puck and player tracking.</p>
+      <p class="sj-note" data-ranged hidden>Season to date: NHL EDGE publishes these for the whole season only, so the game range doesn't change this view.</p>
       <div class="sj-scale"><span>Shading is EDGE's league percentile at the player's position. Select a column to sort.</span>
         <span class="sj-scale-ramp" aria-hidden="true"><i style="background: color-mix(in srgb, var(--sj-bad) 55%, transparent)"></i><i style="background: color-mix(in srgb, var(--sj-bad) 25%, transparent)"></i><i style="background: var(--color-panel)"></i><i style="background: color-mix(in srgb, var(--sj-good) 25%, transparent)"></i><i style="background: color-mix(in srgb, var(--sj-good) 55%, transparent)"></i></span>
         <span>Bottom of the league → top</span></div>
@@ -597,6 +603,7 @@
     </figure>
     <div class="sj-stack" data-skset-only="discipline" hidden>
     <p class="sj-note">Discipline, puck battles and faceoffs come from MoneyPuck's copy of the NHL's event data.</p>
+    <p class="sj-note" data-ranged hidden>Season to date: these come in season totals only, so the game range doesn't change this view.</p>
     <div class="sj-grid2">
       <figure class="sj-figure" id="penalties-chart-fig">
         <h3>Penalties drawn and taken</h3>
@@ -961,6 +968,14 @@
         <button type="button" data-value="chance" aria-pressed="false">Chance quality</button>
         <button type="button" data-value="comp" aria-pressed="false">Competition</button>
       </div>
+      <div class="sj-range" role="group" aria-label="Games added up" data-shift>
+        <div class="sj-seg" role="group" aria-label="Game range presets" data-group="gamerange">
+          <button type="button" data-value="season" aria-pressed="true">Season</button>
+          <button type="button" data-value="last10" aria-pressed="false">Last 10 games</button>
+        </div>
+        <div class="sj-range-box dash-skeleton" data-draw="rangeSlider" data-source="gameList"></div>
+        <p class="sj-note sj-away-note">Season totals: a range of games needs both teams' NHL shift charts, which the dashboard gathers for the Sharks alone.</p>
+      </div>
       <div class="sj-slider">
         <label for="unit-min">Minimum minutes together</label>
         <input type="range" id="unit-min" min="10" max="150" step="5" value="50" data-redraw="units">
@@ -983,6 +998,7 @@
           <button type="button" data-value="xgf" aria-pressed="false">Best xGF%</button>
         </div>
       </div>
+      <p class="sj-note" data-ranged="home" hidden>Over <span data-draw="rangeWords" data-source="gameList">—</span>: each unit's minutes, shot attempts, expected goals and goals in those games, from both teams' NHL shift charts and MoneyPuck's shots, so they can differ a little from MoneyPuck's season totals. Corsi % is as recorded, with no score adjustment.</p>
       <div class="sj-legend">
         <span><i class="sj-sw sj-sw-dot" data-swatch="shark"></i>xGF%</span>
         <span><i class="sj-sw sj-sw-ring" data-swatch-ring="ink"></i>Corsi %</span>
@@ -1004,6 +1020,7 @@
           <button type="button" data-value="lo" aria-pressed="false">Low</button>
         </div>
       </div>
+      <p class="sj-note" data-ranged hidden>Season to date: MoneyPuck gives danger levels for each line in season totals only, so the game range doesn't change this view.</p>
       <div class="sj-legend">
         <span><i class="sj-sw sj-sw-dot" data-swatch="shark"></i>Share of the chances</span>
         <span><i class="sj-sw sj-sw-range"></i>90% range</span>
@@ -1045,6 +1062,7 @@
         </div>
       </div>
       <p class="sj-note sj-away-note">Sharks only for now. This needs both teams' NHL shift charts for every game, which the dashboard gathers for the Sharks alone.</p>
+      <p class="sj-note" data-ranged hidden>Season to date: the game range doesn't change this view.</p>
       <div class="sj-legend">
         <span><i class="sj-sw sj-qc-sw sj-qc-top"></i>vs top lines</span>
         <span><i class="sj-sw sj-qc-sw sj-qc-mid"></i>vs middle lines</span>
@@ -1085,6 +1103,7 @@
     <div class="sj-section-head">
       <h2><span data-draw="dangerTitle">—</span> <span class="sj-h-count" data-draw="dangerMinutes"></span></h2>
       <p class="sj-note">The line or pairing selected above, in detail. Select another row to change it.</p>
+      <p class="sj-note" data-ranged="home" hidden>Chances by danger and who it played against are season to date. Game by game shades the games picked, and its summary and table cover only those.</p>
     </div>
     <div class="sj-lines-grid">
       <figure class="sj-figure" id="danger-detail">
@@ -1252,6 +1271,16 @@
       <h2>Goaltending</h2>
       <p class="sj-note">GSAx is goals saved above expected: the expected goals a goalie faced minus the goals they allowed. Positive means they stopped more than an average goalie would on the same shots. HD GSAx counts only high-danger shots. The 90% luck range is how far GSAx swings for an exactly average goalie facing the same shots, from the sum of xG × (1 − xG) over every unblocked shot faced; the vertical line at the end of each running total shows it. A range that crosses zero means the season so far can't tell the goalie from average.</p>
     </div>
+    <div class="sj-controls">
+      <div class="sj-range" role="group" aria-label="Games added up">
+        <div class="sj-seg" role="group" aria-label="Game range presets" data-group="gamerange">
+          <button type="button" data-value="season" aria-pressed="true">Season</button>
+          <button type="button" data-value="last10" aria-pressed="false">Last 10 games</button>
+        </div>
+        <div class="sj-range-box dash-skeleton" data-draw="rangeSlider" data-source="gameList"></div>
+      </div>
+    </div>
+    <p class="sj-note" data-ranged hidden>Over <span data-draw="rangeWords" data-source="gameList">—</span>: the running total starts from zero at the first game picked, and the table adds up each goalie's games in the range. The goalie game logs have no 5-on-5 or high-danger split, so 5v5 SV% and HD GSAx are left blank.</p>
     <figure class="sj-figure" id="goalie-trend">
       <h3>Goals saved above expected, running total</h3>
       <div class="sj-legend" data-draw="goalieLegend" data-source="goalieTrend"></div>
@@ -1271,7 +1300,7 @@
           <select id="goalie-shot-pick" class="dash-select" data-draw="goalieShotPick" data-source="shots goalieStats"></select>
         </label>
       </div>
-      <p class="sj-note">Every unblocked shot the goalie faced for the <span data-draw="teamName">—</span> this season, in all situations, misses included. Bigger and darker red means more expected goals; a ring marks a goal. Shots from beyond the blue line are left off.</p>
+      <p class="sj-note">Every unblocked shot the goalie faced for the <span data-draw="teamName">—</span> <span data-draw="rangeWords" data-source="gameList" data-season="this season" data-pre="in ">—</span>, in all situations, misses included. Bigger and darker red means more expected goals; a ring marks a goal. Shots from beyond the blue line are left off.</p>
       <div class="sj-chart sj-rink sj-rink-narrow dash-skeleton" data-draw="goalieShotMap" data-source="shots goalieStats"></div>
     </figure>
   </section>
@@ -1489,12 +1518,15 @@
     if (!Number.isFinite(v)) return 50;
     return Number.isFinite(v) ? v : 0;
   };
+  // The rows for the game range picked (range.js): the season's, the last 10 games', or the range's own.
   const windowRows = () => {
     const d = sjSeason.data('players');
     if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
-    const win = pressed('window', 'season');
-    return d.data.filter((p) => p.window === win);
+    return window.sjRange ? window.sjRange.skaters(d.data) : d.data.filter((p) => p.window === 'season');
   };
+  const spanWords = () => (window.sjRange ? window.sjRange.words() : 'season to date');
+  // A value's mark, or plain text for a row added up over a game range (it has no row in a calc).
+  const markOf = (source, field, r, text) => (r.range ? node('span', null, text) : markSpan(source, field, byRow(r.rowId), text));
   const visiblePlayers = () => {
     const rows = windowRows();
     if (!rows) return null;
@@ -1508,7 +1540,7 @@
   // The player map's tooltip: the numbers for the time span picked, as they happened.
   const playerLines = (p) => [
     p.name,
-    `${p.pos} · ${p.gp} GP · ${p.toi5} min at 5v5, ${p.window === 'last10' ? "in the team's last 10 games" : 'season to date'}`,
+    `${p.pos} · ${p.gp} GP · ${p.toi5} min at 5v5, ${p.window === 'season' ? 'season to date' : `in ${spanWords()}`}`,
     `xGF% ${fmt('xgf', p.xgf)} (adjusted ${fmt('xgf', p.xgfAdj)} · raw ${fmt('xgf', p.xgfRaw)})`,
     `xGF/60 ${fmt('xgf60', p.xgf60)} · xGA/60 ${fmt('xga60', p.xga60)}`,
     `GF% ${fmt('gf', p.gf)} · CF% ${fmt('cf', p.cf)} · Chances % ${fmt('scf', p.scf)}`,
@@ -2329,7 +2361,7 @@
     const rows = visiblePlayers();
     if (!rows) return message(el, "Skater data didn't load.");
     const results = pressed('view', 'offdef') === 'results';
-    const span = pressed('window', 'season') === 'last10' ? "the team's last 10 games" : 'season to date';
+    const span = spanWords();
     const X = results ? 'xgf' : 'xgf60';
     const Y = results ? 'gf' : 'xga60';
     const pts = rows.filter((r) => r[X] != null && r[Y] != null);
@@ -2524,7 +2556,8 @@
   const shownUnits = (unit) => {
     const d = sjSeason.data('units');
     if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
-    const most = d.data.filter(unitFilter(unit)).sort((a, b) => b.toi - a.toi);
+    // Over a game range, each unit's games together (range.js); the season's rows where there are none.
+    const most = (window.sjRange?.units(d.data) ?? d.data).filter(unitFilter(unit)).sort((a, b) => b.toi - a.toi);
     const xgOf = (u) => u.xgfShr ?? u.xgf ?? -1;
     return pressed('unitsort', 'toi') === 'xgf' ? most.sort((a, b) => xgOf(b) - xgOf(a)) : most;
   };
@@ -2593,11 +2626,13 @@
     const word = unit === 'pairing' ? 'pairings' : 'lines';
     if (d.status !== 'ok' || !Array.isArray(d.data)) return message(el, `The ${word} didn't load.`);
     const rows = shownUnits(unit);
+    const span = rows[0]?.range || !rows.length ? window.sjRange?.custom() : null;
+    const inGames = () => (span && window.sjRange.units(d.data) ? ` in games ${span.from}–${span.to}` : '');
     if (!rows.length) {
       const picked = pickedFor(unit === 'pairing' ? 'D' : 'F');
       return message(el, picked.length
-        ? `No ${word} with ${pickedNames(picked)} together at ${unitMinMinutes()}+ minutes. Lower the slider or pick fewer players.`
-        : `No ${word} with ${unitMinMinutes()}+ minutes together. Lower the slider to see more.`);
+        ? `No ${word} with ${pickedNames(picked)} together at ${unitMinMinutes()}+ minutes${inGames()}. Lower the minimum minutes or pick fewer players.`
+        : `No ${word} with ${unitMinMinutes()}+ minutes together${inGames()}. Lower the minimum minutes to see more.`);
     }
     const [lo, hi] = unitDomain();
     const x = (v) => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 100;
@@ -2609,6 +2644,8 @@
       if (text != null) n.textContent = text;
       return n;
     };
+    // A unit added up over a game range has no row in the units calc: its numbers are unmarked.
+    const mark = (field, u, text) => (u.range ? node('span', null, text) : markSpan('units', field, where(u), text));
     // Each row picks its unit for the detail below (danger.js); the picked one is pressed.
     const cur = window.sjDangerUnit?.()?.lineId;
     const items = rows.map((u) => {
@@ -2623,7 +2660,7 @@
       const bar = node('span', 'sj-u-toibar');
       bar.style.width = `${(u.toi / maxToi) * 100}%`;
       wrap.append(bar);
-      const tv = markSpan('units', 'toi', where(u), fmt('toi', u.toi));
+      const tv = mark('toi', u, fmt('toi', u.toi));
       tv.className = 'sj-u-toival';
       toi.append(wrap, tv);
       const track = node('span', 'sj-u-track');
@@ -2659,11 +2696,11 @@
         track.append(dot);
       }
       const xg = node('span', 'sj-u-num sj-u-strong');
-      xg.append(markSpan('units', u.xgfShr != null ? 'xgfShr' : 'xgf', where(u), fmt('xgf', xs)));
+      xg.append(mark(u.xgfShr != null ? 'xgfShr' : 'xgf', u, fmt('xgf', xs)));
       const cf = node('span', 'sj-u-num');
-      cf.append(markSpan('units', 'cf', where(u), fmt('cf', u.cf)));
+      cf.append(mark('cf', u, fmt('cf', u.cf)));
       const gd = node('span', `sj-u-gd${u.goalsFor > u.goalsAgainst ? ' sj-gd-up' : u.goalsFor < u.goalsAgainst ? ' sj-gd-down' : ''}`);
-      gd.append(markSpan('units', 'goalsFor', where(u), String(u.goalsFor)), '–', markSpan('units', 'goalsAgainst', where(u), String(u.goalsAgainst)));
+      gd.append(mark('goalsFor', u, String(u.goalsFor)), '–', mark('goalsAgainst', u, String(u.goalsAgainst)));
       row.append(node('span', 'sj-u-name', unitName(u)), toi, track, xg, cf, gd);
       row.addEventListener('click', () => window.sjPickUnit?.(u.lineId));
       return row;
@@ -2676,11 +2713,11 @@
         const [px, py] = d3.pointer(ev, el);
         tip.show([
           unitName(u),
-          `${u.toi} minutes together at 5v5`,
+          `${u.toi} minutes together at 5v5${u.range ? ` in ${spanWords()}` : ''}`,
           u.xgfShr == null ? `xGF% ${fmt('xgf', u.xgf)}` : `xGF% ${fmt('xgf', u.xgf)} observed → ${fmt('xgf', u.xgfShr)} shrunk (90% ${fmt('xgf', u.xgfLo)} to ${fmt('xgf', u.xgfHi)})`,
           u.xgfOther == null ? '' : `${otherXg()} xGF% ${fmt('xgf', u.xgfOther)}`,
-          `Corsi % ${fmt('cf', u.cf)}`,
-          `Scoring chances % ${fmt('scf', u.scf)}`,
+          `Corsi % ${fmt('cf', u.cf)}${u.range && !xgRaw() ? ' (as recorded: no score adjustment by game)' : ''}`,
+          u.range ? '' : `Scoring chances % ${fmt('scf', u.scf)}`,
           `Goals: ${u.goalsFor} for, ${u.goalsAgainst} against`,
           u.reliability == null ? '' : u.xgfShr == null ? (u.reliability < 0.5 ? 'Small sample' : '') : `Weight on own results: ${Math.round(u.reliability * 100)}%`,
           u.lineId === window.sjDangerUnit?.()?.lineId ? 'Shown in detail below' : 'Select to see it in detail below',
@@ -2774,7 +2811,7 @@
     if (d.status !== 'ok' || !Array.isArray(d.data)) return message(el, "Skater data didn't load.");
     const pos = pressed('pos', 'all');
     const min = minToi();
-    const list = d.data.filter((r) => (pos === 'all' || r.group === pos) && r.toi5 >= min && r.pdo != null).sort((a, b) => b.pdo - a.pdo);
+    const list = (window.sjRange?.pdo() ?? d.data).filter((r) => (pos === 'all' || r.group === pos) && r.toi5 >= min && r.pdo != null).sort((a, b) => b.pdo - a.pdo);
     if (!list.length) return message(el, 'No skaters match these filters.');
     const ext = Math.max(0.06, d3.max(list, (r) => Math.max(Math.abs(r.pdo - 1), Math.abs(r.hi - 1))) * 1.08);
     const at = (v) => 50 + ((v - 1) / ext) * 50;
@@ -2790,7 +2827,7 @@
       const dot = node('span', 'sj-pdo-dot');
       dot.style.left = `${at(r.pdo)}%`;
       track.append(band, dot);
-      const val = markSpan('pdoWatch', 'pdo', byRow(r.rowId), fmt('pdo', r.pdo));
+      const val = markOf('pdoWatch', 'pdo', r, fmt('pdo', r.pdo));
       val.classList.add('sj-bar-val');
       row.append(name, track, val);
       return row;
@@ -3001,8 +3038,8 @@
         track.append(seg);
       }
       const val = node('span', 'sj-hbar-val');
-      val.append(markSpan('players', 'p', byRow(p.rowId), String(p.p)));
-      const sub = markSpan('players', 'ixg', byRow(p.rowId), fmt('ixg', p.ixg));
+      val.append(markOf('players', 'p', p, String(p.p)));
+      const sub = markOf('players', 'ixg', p, fmt('ixg', p.ixg));
       sub.className = 'sj-hbar-sub';
       val.append(sub);
       row.append(nameCell(p.last, p.pos), track, val);
@@ -3180,7 +3217,7 @@
   });
 
   // Shared with the tab scripts that follow (shots.js, skaters.js, goalies.js, ...).
-  window.sj = { DASH, KIND, fmt, shade, message, makeTip, fillRows, fingerprint, loaded, pressed, markSpan, selectedPlayerId, playerPending, seasonRows, openTab, tabs, choosePlayer, sortRows, unitFilter, unitName, unitMinMinutes, pickedFor, pickedNames,
+  window.sj = { playerDraws: PLAYER_DRAWS, lineDraws, DASH, KIND, fmt, shade, message, makeTip, fillRows, fingerprint, loaded, pressed, markSpan, selectedPlayerId, playerPending, seasonRows, openTab, tabs, choosePlayer, sortRows, unitFilter, unitName, unitMinMinutes, pickedFor, pickedNames,
     byPlayer, minToi, node, ordinal, placeLabels, rowTips, otherXg };
 </script>
 <script src="shots.js"></script>
@@ -3192,3 +3229,4 @@
 <script src="competition.js"></script>
 <script src="skaters.js"></script>
 <script src="goalies.js"></script>
+<script src="range.js"></script>
