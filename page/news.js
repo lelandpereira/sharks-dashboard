@@ -43,7 +43,7 @@
     if (run && t !== null && t !== run.from) run = null;
     if (run && Date.now() - run.started > GIVE_UP_MIN * 60000) { run = null; problem = "The refresh hasn't come back. Try again, or wait for the next hourly one."; }
     const missed = metaOf('Not reached');
-    el.textContent = run ? 'Checking for new posts. They will show up here in a few minutes.'
+    el.textContent = run ? 'Checking for new posts. They will show up here in a minute or so.'
       : problem || (d.status === 'ok' && t !== null ? `Checked ${ago(t)}${missed ? `, without ${missed}` : ''}` : '—');
     syncButton();
   });
