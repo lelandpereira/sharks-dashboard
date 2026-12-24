@@ -138,7 +138,8 @@ San Jose Hockey Now's articles (its RSS feed, and the links in its reporter's po
 to the originals. Topics are keyword rules; `live` marks posts made during a Sharks game, which the tab hides unless they are
 about an injury. It takes a few seconds. Hosts: `public.api.bsky.app`, `sanjosehockeynow.com`, `api-web.nhle.com`. The tab
 (`page/news.js`) can't read those sites itself, so Refresh links to the scheduled task's page, where Run
-now starts it. Put the task's id in place of `NEWS_TASK_ID` in `page/index.html` when publishing.
+now starts it. The link in
+`page/index.html` holds the task's id.
 
 ## The team picker's files
 
