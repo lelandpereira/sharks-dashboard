@@ -21,6 +21,7 @@
   .sj-head-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-md); }
   .sj-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
   .sj-btn:hover:not(:disabled) { border-color: var(--color-fg); }
+  a.sj-btn { text-decoration: none; }
   .sj-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
   .sj-btn:disabled { color: var(--color-fg-muted); cursor: default; }
   .sj-head-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-lg); }

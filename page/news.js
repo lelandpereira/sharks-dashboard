@@ -1,11 +1,8 @@
   // ===== News: reporters' posts and articles, newest first =====
-  // The news file is built by build_news.py, on its own schedule. A page can't read Bluesky itself, so Refresh starts that
-  // task and the list redraws when its new file arrives.
+  // The news file is built by build_news.py in a scheduled task: a page can't read Bluesky itself. The list redraws when a new
+  // file arrives.
   const { node, message, pressed } = window.sj;
-  const CONNECTOR = 'Claude Code Remote';
-  const TASK = ''; // the news refresh task's id (trig_...), set when the task is created
-  const FRESH_MIN = 5; // checked this recently: nothing to refresh
-  const GIVE_UP_MIN = 10;
+  const WAIT_MIN = 5; // how long the "Press Run now" hint stays if nothing new arrives
 
   dash.loader('news', {
     description: 'Turns the file (its column names, then one list of values per row) back into rows. No value changes.',
@@ -21,61 +18,20 @@
   };
 
   // ----- Refresh -----
-  let run = null; // { from: the check it replaces, started }
-  let problem = '';
-  let byHand = false; // the page can't start the task: offer its own page, which has a Run now button
-  const FIX = {
-    needs_reauth: 'Reconnect Claude Code Remote in claude.ai settings, then try again.',
-    server_not_connected: "Claude doesn't offer this page the Claude Code Remote connector.",
-    no_connectors: "This view can't use connectors.",
-    not_in_manifest: 'This page is not allowed to start the refresh task.',
-    consent_required: 'Refresh needs your permission. Press it again to allow it.',
-    blocked_by_policy: 'Your settings block starting tasks from a page.',
-  };
-  const syncButton = () => {
-    const t = checkedAt();
-    const fresh = t !== null && Date.now() - t < FRESH_MIN * 60000;
-    document.querySelectorAll('#news-refresh').forEach((b) => {
-      b.disabled = !!run || fresh;
-    });
-  };
+  // Refresh is a plain link to the task's own page, where Run now starts it. A page could start the task itself only through
+  // the Claude Code Remote connector, and Claude doesn't offer that to this account's pages (tried 2026-12-24).
+  let opened = null; // { from: the check it replaces, at }
   dash.draw('newsStatus', (el) => {
     const d = dash.data('news');
     const t = checkedAt();
-    if (run && t !== null && t !== run.from) run = null;
-    if (run && Date.now() - run.started > GIVE_UP_MIN * 60000) { run = null; problem = "The refresh hasn't come back. Try again, or wait for the next hourly one."; }
+    if (opened && (t !== opened.from || Date.now() - opened.at > WAIT_MIN * 60000)) opened = null;
     const missed = metaOf('Not reached');
-    el.textContent = run ? 'Checking for new posts. They will show up here in a minute or so.'
-      : problem || (d.status === 'ok' && t !== null ? `Checked ${ago(t)}${missed ? `, without ${missed}` : ''}` : '—');
-    if (byHand && !run && TASK) {
-      const a = node('a', 'sj-news-byhand', 'Open the refresh task');
-      a.href = `https://claude.ai/code/routines/${TASK}`; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      el.append(' ', a, ' and press Run now.');
-    }
-    syncButton();
+    el.textContent = opened ? 'Press Run now on the page that opened. New posts show up here about a minute later.'
+      : d.status === 'ok' && t !== null ? `Checked ${ago(t)}${missed ? `, without ${missed}` : ''}` : '—';
   });
   const tick = () => dash.draw('newsStatus');
   setInterval(tick, 30000);
-  const start = async () => {
-    if (run) return;
-    problem = '';
-    byHand = false;
-    run = { from: checkedAt(), started: Date.now() };
-    tick();
-    try {
-      const mcp = await claude.use('mcp');
-      if (!mcp) throw { code: 'no_connectors' };
-      await mcp.callTool(CONNECTOR, 'fire_trigger', { trigger_id: TASK });
-    } catch (err) {
-      // No answer in time doesn't mean the task didn't start: keep waiting for its file.
-      if (err?.code === 'server_unavailable') return;
-      run = null;
-      problem = FIX[err?.code] || "The refresh didn't start. Try again in a minute.";
-      byHand = ['server_not_connected', 'no_connectors', 'not_in_manifest', 'blocked_by_policy'].includes(err?.code);
-      tick();
-    }
-  };
-  document.querySelectorAll('#news-refresh').forEach((b) => b.addEventListener('click', start));
+  document.querySelectorAll('#news-refresh').forEach((a) => a.addEventListener('click', () => { opened = { from: checkedAt(), at: Date.now() }; tick(); }));
 
   // ----- The list -----
   let from = '';
