@@ -23,9 +23,11 @@
   // ----- Refresh -----
   let run = null; // { from: the check it replaces, started }
   let problem = '';
+  let byHand = false; // the page can't start the task: offer its own page, which has a Run now button
   const FIX = {
     needs_reauth: 'Reconnect Claude Code Remote in claude.ai settings, then try again.',
-    server_not_connected: 'Refresh needs the Claude Code Remote connector, which is not connected here.',
+    server_not_connected: "Claude doesn't offer this page the Claude Code Remote connector.",
+    no_connectors: "This view can't use connectors.",
     not_in_manifest: 'This page is not allowed to start the refresh task.',
     consent_required: 'Refresh needs your permission. Press it again to allow it.',
     blocked_by_policy: 'Your settings block starting tasks from a page.',
@@ -45,6 +47,11 @@
     const missed = metaOf('Not reached');
     el.textContent = run ? 'Checking for new posts. They will show up here in a minute or so.'
       : problem || (d.status === 'ok' && t !== null ? `Checked ${ago(t)}${missed ? `, without ${missed}` : ''}` : '—');
+    if (byHand && !run && TASK) {
+      const a = node('a', 'sj-news-byhand', 'Open the refresh task');
+      a.href = `https://claude.ai/code/routines/${TASK}`; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      el.append(' ', a, ' and press Run now.');
+    }
     syncButton();
   });
   const tick = () => dash.draw('newsStatus');
@@ -52,17 +59,19 @@
   const start = async () => {
     if (run) return;
     problem = '';
+    byHand = false;
     run = { from: checkedAt(), started: Date.now() };
     tick();
     try {
       const mcp = await claude.use('mcp');
-      if (!mcp || !TASK) throw { code: 'server_not_connected' };
+      if (!mcp) throw { code: 'no_connectors' };
       await mcp.callTool(CONNECTOR, 'fire_trigger', { trigger_id: TASK });
     } catch (err) {
       // No answer in time doesn't mean the task didn't start: keep waiting for its file.
       if (err?.code === 'server_unavailable') return;
       run = null;
       problem = FIX[err?.code] || "The refresh didn't start. Try again in a minute.";
+      byHand = ['server_not_connected', 'no_connectors', 'not_in_manifest', 'blocked_by_policy'].includes(err?.code);
       tick();
     }
   };
