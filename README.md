@@ -10,7 +10,7 @@ so each number there traces back to the source's own counts. Data: MoneyPuck.com
 - **The dashboard**: https://claude.ai/artifact/4aLUep1TV94d9jt84sPyHs, made from the "Data" dashboard
   type. Its page code (`index.html`, `teams.js`, `calcs.js`, `shots.js`, `mix.js`, `dev.js`, `overview.js`, `danger.js`, `linegames.js`, `competition.js`, `skaters.js`, `goalies.js`, `range.js`, `sj.css`) and a note
   for each data file (what it is, where it comes from, how often it changes) live in the artifact.
-- **A copy of the page code**: `page/`, the fourteen files as the artifact serves them, so the page has a
+- **A copy of the page code**: `page/`, the fifteen files as the artifact serves them, so the page has a
   history to compare against and restore from. Refresh it whenever the page changes, and name the
   artifact's version of each file in the commit message.
 - **Test tools**: `tools/`, which render a copy of the page locally against the data files, so a
@@ -126,6 +126,20 @@ Sharks' regular-season games with puck drop in UTC and the venue's time zone, fo
 The current-season build also writes `devNow`: this season's counts for every NHL skater, with a
 birth date from MoneyPuck's player list (the NHL's player record for anyone it lacks), for the
 Development tab.
+
+## build_news.py: the News tab
+
+```bash
+python3 build_news.py OUT_DIR
+```
+
+Writes `news.json`: the last 10 days of posts by Sharks reporters and outlets on Bluesky (its public API, no login) and
+San Jose Hockey Now's articles (its RSS feed, and the links in its reporter's posts for older ones), as short excerpts that link
+to the originals. Topics are keyword rules; `live` marks posts made during a Sharks game, which the tab hides unless they are
+about an injury. It takes a few seconds. Hosts: `public.api.bsky.app`, `sanjosehockeynow.com`, `api-web.nhle.com`. The tab
+(`page/news.js`) can't read those sites itself, so Refresh links to the scheduled task's page, where Run
+now starts it. The link in
+`page/index.html` holds the task's id.
 
 ## The team picker's files
 
