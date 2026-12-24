@@ -33,6 +33,7 @@
 
   <div class="sj-nav" role="tablist" aria-label="Dashboard views">
     <button type="button" role="tab" id="tabbtn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" id="tabbtn-news" aria-controls="tab-news" aria-selected="false" tabindex="-1">News</button>
     <button type="button" role="tab" id="tabbtn-team" aria-controls="tab-team" aria-selected="false" tabindex="-1">Team</button>
     <button type="button" role="tab" id="tabbtn-shots" aria-controls="tab-shots" aria-selected="false" tabindex="-1">Shots</button>
     <button type="button" role="tab" id="tabbtn-skaters" aria-controls="tab-skaters" aria-selected="false" tabindex="-1">Skaters</button>
@@ -151,6 +152,36 @@
       <details class="sj-how"><summary>How to read this</summary><p>Best and worst of the seven Development measures by same-age percentile among every NHL season since 2008-09, <span data-ovxg-only="adj">shrunk</span><span data-ovxg-only="raw" hidden>as observed</span>; then the closest finished comparable and what that player became.</p></details>
     </div>
     <ul class="sj-ov-young dash-skeleton" data-draw="ovYoung" data-source="ovYoung" data-near hidden></ul>
+  </section>
+  </div>
+
+  <div class="sj-tabpanel" id="tab-news" role="tabpanel" aria-labelledby="tabbtn-news" hidden>
+  <section class="sj-section" id="news-feed">
+    <div class="sj-section-head">
+      <div class="sj-figure-head">
+        <h2>Sharks news</h2>
+        <div class="sj-news-refresh">
+          <span class="sj-note" role="status" data-draw="newsStatus" data-source="news">—</span>
+          <button type="button" class="sj-btn" id="news-refresh" data-owner-only hidden>Refresh</button>
+        </div>
+      </div>
+      <p class="sj-note">Posts and articles from reporters and outlets covering the Sharks, last 10 days. Each one links to the original.</p>
+    </div>
+    <div class="sj-controls">
+      <div class="sj-seg sj-seg-wrap" role="group" aria-label="Topic" data-group="newstopic">
+        <button type="button" data-value="all" aria-pressed="true">All</button>
+        <button type="button" data-value="Injuries" aria-pressed="false">Injuries</button>
+        <button type="button" data-value="Roster moves" aria-pressed="false">Roster moves</button>
+        <button type="button" data-value="Lineup" aria-pressed="false">Lineup</button>
+        <button type="button" data-value="articles" aria-pressed="false">Articles</button>
+      </div>
+      <label class="sj-field" for="news-source">From
+        <select id="news-source" class="dash-select" data-draw="newsSource" data-source="news"></select>
+      </label>
+      <label class="sj-field"><input type="checkbox" id="news-live"> Show in-game posts</label>
+    </div>
+    <div class="sj-news dash-skeleton" data-draw="newsList" data-source="news"></div>
+    <details class="sj-how"><summary>How this works</summary><p>Posts come from Bluesky and articles from San Jose Hockey Now's feed, shortened here. Topics are picked by keyword, so one can be off. Posts made during a game are left out unless they are about an injury; tick the box to see them all. Reporters who post only on X are not included.</p></details>
   </section>
   </div>
 
@@ -3230,3 +3261,4 @@
 <script src="skaters.js"></script>
 <script src="goalies.js"></script>
 <script src="range.js"></script>
+<script src="news.js"></script>

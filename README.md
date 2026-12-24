@@ -127,6 +127,18 @@ The current-season build also writes `devNow`: this season's counts for every NH
 birth date from MoneyPuck's player list (the NHL's player record for anyone it lacks), for the
 Development tab.
 
+## build_news.py: the News tab (not live yet)
+
+```bash
+python3 build_news.py OUT_DIR
+```
+
+Writes `news.json`: the last 10 days of posts by Sharks reporters and outlets on Bluesky (its public API, no login) and
+San Jose Hockey Now's articles (its RSS feed, and the links in its reporter's posts for older ones), as short excerpts that link
+to the originals. Topics are keyword rules; `live` marks posts made during a Sharks game, which the tab hides unless they are
+about an injury. It takes a few seconds. Hosts: `public.api.bsky.app`, `sanjosehockeynow.com`, `api-web.nhle.com`. The tab
+(`page/news.js`) can't read those sites itself, so its Refresh button starts a scheduled task by id (`TASK`, still empty).
+
 ## The team picker's files
 
 The dashboard opens on the Sharks; its Team picker switches every view to another team for the

@@ -628,3 +628,28 @@
 .sj.sj-away .sj-away-note { display: block; }
 .sj.sj-away [data-shift] > :not(h3):not(.sj-figure-head):not(.sj-away-note),
 .sj.sj-away [data-shift] > .sj-figure-head > :not(h3) { display: none !important; }
+
+/* News: one row a post, grouped by day; the whole row links to the original. */
+.sj-news-refresh { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs) var(--cds-gap-md); }
+.sj-news { display: grid; gap: var(--cds-gap-xl); min-height: 200px; max-width: 860px; }
+.sj-news-day h3 { color: var(--color-fg-muted); padding-bottom: 6px; border-bottom: 1px solid var(--color-border-line); }
+.sj-news-list { list-style: none; margin: 0; padding: 0; }
+.sj-news-item { border-bottom: 1px solid var(--color-border-line); }
+.sj-news-link { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); gap: 3px var(--cds-gap-md); padding: 10px 8px 11px 0; color: inherit; text-decoration: none; }
+.sj-news-link:hover { background: var(--color-panel); }
+.sj-news-link:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.sj-news-time { grid-row: 1 / span 2; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; line-height: 1.6; }
+.sj-news-by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--cds-font-size-caption); }
+.sj-news-who { font-weight: var(--cds-font-weight-medium); color: var(--sj-good-text); }
+.sj-news-outlet { color: var(--color-fg-muted); }
+.sj-news-tag { color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 0 8px; line-height: 1.55; }
+.sj-news-injury { color: var(--color-bad); border-color: currentColor; }
+.sj-news-body { grid-column: 2; overflow-wrap: anywhere; line-height: 1.5; font-size: var(--cds-font-size-body); }
+.sj-news-title { font-weight: var(--cds-font-weight-medium); }
+.sj-news-sum { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sj-news-link:hover .sj-news-title { text-decoration: underline; }
+@container (max-width: 520px) {
+  .sj-news-link { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .sj-news-time { grid-row: auto; }
+  .sj-news-body { grid-column: 1; }
+}
