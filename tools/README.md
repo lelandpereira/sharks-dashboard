@@ -11,7 +11,7 @@ cd tools && npm ci
 
 Each tool takes:
 
-- `PAGE_DIR`: a folder holding the page's fourteen files, such as `../page`, or a copy with your change.
+- `PAGE_DIR`: a folder holding the page's fifteen files, such as `../page`, or a copy with your change.
 - `DATA_DIR`: a folder holding one `<id>.json` per data file, the 42 Sharks and league files at least,
   named as the artifact names them (`skaters.json`, `skatersArchive.json`, `kValues.json`, …). To
   check another team, add its `team<ABBR>.json` and pass `--params '{"team":"TOR"}'`. `build_data.py` and

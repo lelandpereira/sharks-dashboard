@@ -31,7 +31,8 @@ before it is published. `README.md` documents every script and data file: read i
   seasons (run once).
 - `build_dev.py`: the Development tab's history (run once).
 - `fit_k.py`: shrinkage constants (refit by hand).
-- `page/`: the fourteen page files, exactly as the artifact serves them. Keep them in step with the
+- `build_news.py`: the News tab's posts and articles (run hourly).
+- `page/`: the fifteen page files, exactly as the artifact serves them. Keep them in step with the
   live artifact.
 - `tools/`: local test tools (see `tools/README.md`). Set them up with `cd tools && npm ci`.
   Playwright and Chromium come preinstalled in cloud sessions; don't install them.
@@ -44,8 +45,8 @@ before it is published. `README.md` documents every script and data file: read i
   `edit_version`. Each page file is a database document `files/<name>` holding `{"text": "..."}`,
   written with the claude-artifacts `db_write_files` tool.
 - Other documents:
-  - `datasets/<id>`: one for each of the 73 data files (42 Sharks and league files, and 31
-    `team<ABBR>` files); its `source.url` points at an uploaded file.
+  - `datasets/<id>`: one for each of the 74 data files (42 Sharks and league files, 31
+    `team<ABBR>` files, and `news`); its `source.url` points at an uploaded file.
   - `dash/meta` and `dash/params`.
   - Leave all of these alone when you change the page.
 - **Size limit:** 256 KiB per document after JSON escaping. `index.html` is already about 240 KiB
@@ -106,7 +107,7 @@ before it is published. `README.md` documents every script and data file: read i
   - `index.html` holds the shell, the Team, Skaters, Player and Lines lists, and shared helpers.
   - Overview: `overview.js`. Shots: `shots.js`, `mix.js`. Skaters zone time: `skaters.js`.
   - Development: `dev.js`. Lines detail: `danger.js`, `linegames.js`, `competition.js`.
-  - Goalies: `goalies.js`. Game range: `range.js`. Calcs: `calcs.js`. Styles: `sj.css`.
+  - News: `news.js`. Goalies: `goalies.js`. Game range: `range.js`. Calcs: `calcs.js`. Styles: `sj.css`.
 - **Tab height.** `.sj-tabpanel:not([hidden])` has `min-height: 100vh`. A screenshot tool that
   grows the viewport must measure the last block's bottom, not the panel's.
 
@@ -159,6 +160,12 @@ before it is published. `README.md` documents every script and data file: read i
 - **Hosts the scripts need:** `api-web.nhle.com`, `api.nhle.com`, `moneypuck.com`,
   `peter-tanner.com`, `www.nhl.com`. Run them as
   `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 -I build_data.py OUT_DIR`.
+- **News.** A second scheduled task, "Sharks news refresh", runs `build_news.py` from the commit named in its prompt and
+  replaces only the `news` file. After changing `build_news.py`, point that task at the new commit, with the owner's OK.
+  - It runs in the "hello.rb NHL data" cloud environment, which allows `public.api.bsky.app` and `sanjosehockeynow.com`.
+  - The tab's Refresh button is a link to the task's page (Run now), shown to the owner only. A page can't start the task
+    itself: Claude doesn't offer this account's pages the Claude Code Remote connector (tried 2026-12-24).
+  - The owner won't pay for X, so posts come from Bluesky only.
 - **The "Updated …" header** shows the oldest `updated.at` of the datasets the page loads.
 
 ## Known issues
